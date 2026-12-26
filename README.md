@@ -12,17 +12,6 @@ Estimateur de douane & fiscalité automobile (Cameroun 2026) — application à 
 - 🔐 Espace Agence (Supabase Auth + devis) — RLS actif
 - 🌙/☀️ Mode sombre, 🇫🇷/🇬🇧 bilingue
 - 💾 Autosave localStorage + lien partage/QR
-
-## Fichiers
-
-| Fichier | Rôle |
-|---|---|
-| `index.html` | Source de l'application (single-file) |
-| `dist/index.html` | Build de production (minifié) |
-| `build.js` | Script de build (terser) |
-| `.gitignore` | Ignore `config.local.js`, `node_modules` |
-| `config.example.js` | Exemple de `config.local.js` (placeholder) |
-
 ## ⚠️ Limite
 
 Estimation indicative basée sur le TEC CEMAC 2026 et la Loi de finances 2026. La douane peut retenir sa propre valeur de référence (SGS/COSMOS) ; seule la liquidation de la Direction Générale des Douanes fait foi.
