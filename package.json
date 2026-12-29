@@ -1,12 +1,5 @@
 {
-  "name": "importcam-pro",
-  "version": "1.0.0",
-  "private": true,
-  "description": "ImportCam Pro — Estimateur douane & fiscalité automobile (Cameroun 2026)",
-  "scripts": {
-    "build": "node build.js"
-  },
-  "devDependencies": {
+  "dependencies": {
     "terser": "^5.51.4"
   }
 }
