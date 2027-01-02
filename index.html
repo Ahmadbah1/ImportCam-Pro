@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ImportCam Pro • Estimation Douane & Fiscalité Automobile 2026</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.local.js"></script>
+
+    <style>
+        :root {
+            --bg: #0f141c;
+            --card: #181f2c;
+            --card-2: #1f2938;
+            --input-bg: #0d141f;
+            --border: rgba(148,163,184,0.14);
+            --border-strong: rgba(148,163,184,0.22);
+            --text: #e9edf4;
+            --muted: #97a1b0;
+            --muted-2: #6d7789;
+            --teal: #22d3c4;
+            --teal-dark: #0f766e;
+            --teal-dim: rgba(34,211,196,0.14);
+            --teal-border: rgba(34,211,196,0.45);
+            --green: #4ade80;
+            --green-dim: rgba(74,222,128,0.10);
+            --amber: #fbbf24;
+            --red: #f87171;
+            --footer: #0a0e16;
+            --radius: 14px;
+            --shadow: 0 12px 40px rgba(0,0,0,0.35);
+            --font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        body[data-theme="light"] {
+            --bg: #f4f6fa;
+            --card: #ffffff;
+            --card-2: #f8fafc;
+            --input-bg: #f1f5f9;
+            --border: rgba(15,23,42,0.10);
+            --border-strong: rgba(15,23,42,0.16);
+            --text: #1e293b;
+            --muted: #5b6a7f;
+            --muted-2: #8593a8;
+            --teal: #0d9488;
+            --teal-dark: #0f766e;
+            --teal-dim: rgba(13,148,136,0.10);
+            --teal-border: rgba(13,148,136,0.35);
+            --green: #16a34a;
+            --green-dim: rgba(22,163,74,0.12);
+            --amber: #d97706;
+            --red: #dc2626;
+            --footer: #eef2f7;
+            --shadow: 0 10px 30px rgba(15,23,42,0.08);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            background-image: radial-gradient(1000px 500px at 20% -10%, rgba(34,211,196,0.07), transparent 60%), radial-gradient(800px 400px at 90% 0%, rgba(59,130,246,0.05), transparent 60%);
+            color: var(--text); margin: 0; padding: 0; line-height: 1.55;
+            min-height: 100vh; -webkit-font-smoothing: antialiased;
+        }
+
+        .container { max-width: 880px; margin: 0 auto; padding: 28px 20px 60px; position: relative; }
+
+        /* ===== HEADER ===== */
+        .header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 4px 0 26px; }
+        .logo { display: flex; align-items: center; gap: 12px; }
+        .logo-icon { width: 44px; height: 44px; border-radius: 11px; background: linear-gradient(135deg, #2dd4bf, #0e9f8a); display: flex; align-items: center; justify-content: center; font-size: 1.35rem; box-shadow: 0 4px 16px rgba(45,212,191,0.28); color: #04241d; }
+        .logo-text h1 { margin: 0; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+        .logo-sub { font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal); font-weight: 700; margin-top: 2px; }
+        .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .btn-icon { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all .2s; }
+        .btn-icon:hover { color: var(--teal); border-color: var(--teal-border); transform: translateY(-1px); }
+        .lang-pills { display: inline-flex; background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 4px; gap: 2px; }
+        .lang-btn { background: none; border: none; padding: 7px 14px; border-radius: 999px; cursor: pointer; color: var(--muted); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.04em; transition: all .2s; }
+        .lang-btn.active { background: var(--teal); color: #05251f; }
+        .lang-btn:not(.active):hover { color: var(--text); }
+
+        /* ===== CARD ===== */
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); padding: 26px; margin-bottom: 18px; }
+        .card-title { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; font-weight: 800; letter-spacing: 0.01em; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 20px; color: var(--text); }
+        .card-title svg { color: var(--teal); flex-shrink: 0; }
+        .card-title .sub { margin-left: auto; font-size: 0.72rem; font-weight: 600; color: var(--muted-2); letter-spacing: 0.03em; }
+
+        /* ===== SECTION TITLES ===== */
+        .form-section-title { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.14em; color: var(--teal); margin: 22px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+        .form-section-title:first-of-type { margin-top: 0; }
+
+        /* ===== FORM ===== */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .form-grid .full { grid-column: 1 / -1; }
+        .form-group { display: flex; flex-direction: column; min-width: 0; }
+        .form-group label { font-weight: 600; margin-bottom: 7px; font-size: 0.78rem; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+        .info-i { width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid var(--teal); color: var(--teal); font-size: 0.58rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; line-height: 1; flex-shrink: 0; opacity: 0.85; }
+        .form-group input, .form-group select { width: 100%; padding: 13px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.95rem; font-family: inherit; outline: none; transition: all .2s; background: var(--input-bg); color: var(--text); }
+        .form-group input::placeholder { color: var(--muted-2); }
+        .form-group input:focus, .form-group select:focus { border-color: var(--teal-border); box-shadow: 0 0 0 3px var(--teal-dim); }
+        .form-group select { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 19px) 55%, calc(100% - 14px) 55%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-right: 38px; cursor: pointer; }
+        .form-group .hint { font-size: 0.74rem; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+        .taux-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--green); background: var(--green-dim); border: 1px solid rgba(74,222,128,0.25); padding: 4px 9px; border-radius: 999px; }
+        .taux-badge .tri { font-size: 0.55rem; }
+        .auto-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.05em; color: var(--green); background: var(--green-dim); border: 1px solid rgba(74,222,128,0.25); padding: 3px 8px; border-radius: 999px; }
+        .input-wrap-badge { position: relative; }
+        .input-wrap-badge .badge-inline { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
+
+        /* Energie chips */
+        .energy-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+        .chip { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 13px 8px 11px; border-radius: 11px; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); cursor: pointer; transition: all .2s; font-family: inherit; }
+        .chip:hover { border-color: var(--border-strong); color: var(--text); transform: translateY(-1px); }
+        .chip .chip-icon { font-size: 1.15rem; line-height: 1; }
+        .chip .chip-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; }
+        .chip.active { background: var(--teal); border-color: var(--teal); color: #05251e; box-shadow: 0 6px 18px rgba(34,211,196,0.28); }
+        .energy-select-hidden { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+
+        /* Pro toggle */
+        .pro-toggle-container { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: var(--card-2); border: 1px solid var(--border); padding: 13px 16px; border-radius: 12px; margin-bottom: 20px; }
+        .pro-toggle-left { display: flex; align-items: center; gap: 12px; }
+        .pro-toggle-label { font-weight: 700; color: var(--text); font-size: 0.88rem; }
+        .pro-badge { font-size: 0.7rem; padding: 5px 11px; border-radius: 999px; font-weight: 800; background: var(--card); border: 1px solid var(--border); color: var(--muted); white-space: nowrap; letter-spacing: 0.02em; }
+        .pro-badge.unlocked { background: rgba(74,222,128,0.14); border-color: rgba(74,222,128,0.3); color: var(--green); }
+        .switch { position: relative; display: inline-block; width: 46px; height: 25px; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; inset: 0; background-color: #334155; transition: .3s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 19px; width: 19px; left: 3px; bottom: 3px; background-color: #fff; transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--teal); }
+        input:checked + .slider:before { transform: translateX(21px); background-color: #05251e; }
+        .pro-fields-hidden, .pro-row-hidden { display: none !important; }
+
+        #watermark { position: fixed; inset: 0; pointer-events: none; z-index: 5; display: none; overflow: hidden; }
+        body.preview #watermark { display: block; }
+        #watermark span { position: absolute; font-size: 4rem; font-weight: 900; color: rgba(226,232,240,0.055); transform: rotate(-30deg); white-space: nowrap; letter-spacing: 4px; }
+
+        /* ===== ACTIONS ===== */
+        .actions-bar { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
+        .btn { padding: 13px 18px; border: none; border-radius: 11px; font-weight: 700; cursor: pointer; transition: all .2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.9rem; font-family: inherit; }
+        .btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+        .btn-primary { background: var(--teal); color: #05251e; box-shadow: 0 8px 24px rgba(34,211,196,0.25); border-radius: 12px; }
+        .btn-cta { width: 100%; padding: 17px; font-size: 1.02rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; background: linear-gradient(180deg, #2ee2cc, #1cc7b2); color: #04231d; border-radius: 13px; box-shadow: 0 10px 30px rgba(34,211,196,0.3); font-family: inherit; }
+        .btn-cta:hover { filter: brightness(1.08); transform: translateY(-2px); }
+        .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border-strong); padding: 12px 14px; font-weight: 700; }
+        .btn-ghost:hover { border-color: var(--teal-border); color: var(--teal); }
+        .btn-outline { background: var(--card-2); color: var(--muted); border: 1px solid var(--border); }
+        .btn-outline:hover { color: var(--teal); border-color: var(--teal-border); }
+        .btn-secondary { background: #475467; color: #fff; }
+        .btn-secondary:hover { background: #5b6a7d; }
+        .btn-reset { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+        .btn-reset:hover { color: var(--red); border-color: rgba(248,113,113,0.4); }
+        .btn-share { background: #22c05b; color: #fff; }
+        .btn-pro { background: linear-gradient(180deg, #3fd9c0, #1bb5a0); color: #04231d; }
+        .actions-row { display: flex; gap: 10px; }
+        .actions-row .btn { flex: 1; }
+        .link-clear { display: block; text-align: center; color: var(--muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; background: none; border: none; padding: 8px; margin-top: 2px; text-decoration: none; transition: color .2s; }
+        .link-clear:hover { color: var(--red); }
+
+        /* ===== RESULTS ===== */
+        .results-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-bottom: 18px; }
+        .results-card h3 { margin: 0 0 16px; color: var(--text); font-size: 0.98rem; display: flex; align-items: center; gap: 8px; }
+        .results-row { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px dashed var(--border); font-size: 0.92rem; }
+        .results-row .label { color: var(--muted); }
+        .results-row .value { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text); }
+        .results-row .sub { font-size: 0.75rem; color: var(--muted-2); margin-top: 2px; }
+        #row-honoraires, #row-frais-port { font-weight: 700; color: var(--teal); }
+        .results-row.total { border-bottom: none; border-top: 2px solid var(--teal-border); margin-top: 12px; padding-top: 16px; font-size: 1.05rem; font-weight: 800; color: var(--teal); }
+        .results-row.total .value { color: var(--teal); font-size: 1.3rem; }
+        .ratio-pill { display: inline-block; background: var(--teal-dim); color: var(--teal); border: 1px solid var(--teal-border); border-radius: 999px; padding: 2px 11px; font-size: 0.74rem; margin-left: 8px; font-weight: 800; }
+
+        /* ===== GRAPH ===== */
+        .graph-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 18px; }
+        .graph-card h3, .panel h3 { margin: 0 0 14px; color: var(--text); font-size: 0.96rem; }
+        .bar-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 0.82rem; }
+        .bar-label { width: 168px; flex-shrink: 0; color: var(--muted); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .bar-track { flex: 1; background: var(--input-bg); border: 1px solid var(--border); border-radius: 6px; height: 18px; position: relative; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 5px; transition: width .6s ease; }
+        .bar-value { width: 118px; flex-shrink: 0; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+
+        /* ===== PANELS ===== */
+        .panel { background: var(--card-2); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 18px; }
+        .panel h3 { margin: 0 0 14px; color: var(--text); font-size: 0.96rem; }
+        .alert-tip { background: var(--green-dim); border: 1px solid rgba(74,222,128,0.3); color: #a7f3c8; padding: 12px 15px; border-radius: 11px; font-size: 0.88rem; margin-bottom: 10px; line-height: 1.5; }
+        .alert-tip.warn { background: rgba(251,191,36,0.10); border-color: rgba(251,191,36,0.3); color: #fcd34d; }
+        .inline-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+        .share-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        #qrcode { border: 1px solid var(--border); border-radius: 8px; background: #fff; padding: 4px; }
+        .link-box { flex: 1; min-width: 220px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 9px; font-size: 0.75rem; background: var(--input-bg); color: var(--muted); word-break: break-all; }
+        .variance-note { font-size: 0.82rem; color: var(--muted); background: var(--card-2); padding: 13px 16px; border-radius: 12px; margin-bottom: 0; border: 1px solid var(--border); border-left: 3px solid var(--teal); line-height: 1.55; }
+
+        /* ===== PHOTO ===== */
+        .photo-drop { border: 2px dashed var(--border-strong); border-radius: 14px; padding: 24px 16px; text-align: center; cursor: pointer; background: var(--input-bg); transition: all .25s; color: var(--text); display: block; }
+        .photo-drop:hover, .photo-drop.dragover { border-color: var(--teal-border); background: rgba(34,211,196,0.05); }
+        .photo-drop input { display: none; }
+        .photo-drop .photo-icon { font-size: 2.1rem; line-height: 1; }
+        .photo-drop .photo-title { font-weight: 700; color: var(--text); margin-top: 8px; font-size: 0.95rem; }
+        .photo-info { font-size: 0.78rem; color: var(--muted); margin-top: 7px; }
+        .photo-preview { max-width: 260px; max-height: 190px; border-radius: 10px; margin: 14px auto 0; box-shadow: 0 6px 24px rgba(0,0,0,0.35); display: none; object-fit: contain; border: 1px solid var(--border); }
+        .foto-confirm { margin-top: 16px; border-top: 1px dashed var(--border); padding-top: 16px; display: none; }
+        .foto-confirm.show { display: block; }
+        .foto-confirm h4 { margin: 0 0 12px; color: var(--teal); font-size: 0.9rem; }
+        .foto-note { font-size: 0.76rem; color: var(--muted); margin-top: 12px; font-style: italic; line-height: 1.5; }
+
+        /* ===== AUTH / SPACE ===== */
+        .auth-panel { background: var(--card-2); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin: 18px 0 0; }
+        .auth-panel h3 { margin: 0 0 14px; color: var(--text); }
+        .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+        .auth-tab { padding: 7px 16px; cursor: pointer; border: 1px solid var(--border); border-radius: 9px; font-weight: 700; background: var(--input-bg); color: var(--muted); font-size: 0.82rem; }
+        .auth-tab.active { background: var(--teal); border-color: var(--teal); color: #05251e; }
+
+        /* ===== MODAL ===== */
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(5,10,18,0.7); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
+        .modal-backdrop.show { display: flex; }
+        .modal-card { background: var(--card); border: 1px solid var(--border-strong); border-radius: 18px; padding: 26px; max-width: 440px; width: 100%; box-shadow: var(--shadow); }
+        .modal-card h3 { margin: 0 0 8px; color: var(--text); font-size: 1.15rem; }
+        .modal-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 18px; line-height: 1.5; }
+        .plan-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 15px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 9px; cursor: pointer; transition: all .2s; background: var(--input-bg); }
+        .plan-option:hover { border-color: var(--teal-border); background: var(--card-2); }
+        .plan-option.selected { border-color: var(--teal); background: var(--teal-dim); }
+        .plan-name { font-weight: 800; font-size: 0.9rem; color: var(--text); }
+        .plan-desc { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+        .plan-price { font-weight: 800; font-size: 0.88rem; color: var(--teal); white-space: nowrap; }
+        .pay-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+        .modal-actions .btn { flex: 0 0 auto; }
+
+        /* ===== FOOTER NOTE + FOOTER BAND ===== */
+        .footer-note { display: flex; gap: 9px; align-items: flex-start; font-size: 0.78rem; color: var(--muted); line-height: 1.55; padding: 4px 6px 0; margin-bottom: 26px; }
+        .footer-note .info-i { margin-top: 2px; }
+        .footer-band { background: var(--footer); border-top: 1px solid var(--border); text-align: center; padding: 34px 20px 28px; margin-top: 10px; }
+        .footer-band .fb-logo { width: 40px; height: 40px; border-radius: 9px; background: linear-gradient(135deg, #2dd4bf, #0e9f8a); display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem; box-shadow: 0 4px 14px rgba(45,212,191,0.25); color: #04241d; margin-bottom: 12px; }
+        .footer-band .fb-title { font-size: 1.02rem; font-weight: 800; color: var(--text); margin-bottom: 14px; }
+        .footer-band .fb-warn { display: flex; align-items: flex-start; gap: 8px; max-width: 640px; margin: 0 auto 16px; color: #fbbf24; font-size: 0.78rem; line-height: 1.5; text-align: center; }
+        .footer-band .fb-warn span { flex-shrink: 0; }
+        .footer-band .fb-warn .warn-text { color: #c9d2de; }
+        .footer-band .fb-copy { font-size: 0.66rem; letter-spacing: 0.12em; color: var(--muted-2); text-transform: uppercase; margin-bottom: 7px; }
+        .footer-band .fb-links { font-size: 0.66rem; letter-spacing: 0.12em; color: var(--muted-2); text-transform: uppercase; }
+        .footer-band .fb-links a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--border-strong); padding-bottom: 1px; transition: color .2s; }
+        .footer-band .fb-links a:hover { color: var(--teal); }
+
+        /* ===== FAQ / MISC ===== */
+        .faq-section, .faq-block { background: var(--card-2); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-top: 18px; }
+        .faq-section h3, .faq-block h3 { margin: 0 0 12px; color: var(--text); font-size: 0.95rem; }
+        .faq-question { font-weight: 700; font-size: 0.85rem; margin: 12px 0 4px; color: var(--text); }
+        .faq-answer { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; line-height: 1.55; }
+        .disclaimer-text { font-size: 0.78rem; color: var(--amber); background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.25); border-radius: 11px; padding: 12px 16px; margin-top: 16px; line-height: 1.55; }
+
+        /* ===== NEW DESIGN: FIELDS / TIGHT LABELS ===== */
+        .card-title-icon { display: inline-flex; width: 26px; height: 26px; border-radius: 8px; background: rgba(34,211,196,0.14); color: var(--teal); align-items: center; justify-content: center; font-size: 1rem; border: 1px solid var(--teal-border); }
+        .field { display: flex; flex-direction: column; margin-bottom: 18px; }
+        .field:last-of-type { margin-bottom: 0; }
+        .label-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+        .label-row label { font-size: 0.84rem; font-weight: 600; color: var(--muted); letter-spacing: 0.01em; }
+        .info-i { font-size: 0.7rem; color: var(--teal); opacity: 0.75; cursor: help; line-height: 1; }
+        .field input[type="number"], .field select { width: 100%; padding: 14px 15px; border: 1px solid var(--border); border-radius: 11px; font-size: 0.98rem; font-family: inherit; outline: none; background: var(--input-bg); color: var(--text); transition: all .2s; }
+        .field input[type="number"]::placeholder { color: var(--muted-2); }
+        .field input[type="number"]:focus, .field select:focus { border-color: var(--teal-border); box-shadow: 0 0 0 3px var(--teal-dim); }
+        .field select { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 19px) 55%, calc(100% - 14px) 55%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-right: 40px; cursor: pointer; }
+        .field-hint { font-size: 0.74rem; color: var(--muted-2); margin-top: 7px; letter-spacing: 0.02em; }
+        .input-wrap { position: relative; }
+        .input-wrap input { padding-right: 66px; }
+        .badge-inline { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 4px; color: var(--teal); font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em; background: rgba(34,211,196,0.10); border: 1px solid var(--teal-border); padding: 5px 9px; border-radius: 6px; cursor: default; pointer-events: none; }
+        .taux-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green); background: var(--green-dim); border: 1px solid rgba(74,222,128,0.3); padding: 5px 10px; border-radius: 999px; cursor: pointer; transition: all .2s; border-bottom-color: rgba(74,222,128,0.45); }
+        .taux-badge:hover { border-color: rgba(74,222,128,0.55); background: rgba(74,222,128,0.16); transform: translateY(-1px); }
+        .taux-row { display: flex; gap: 8px; }
+        .taux-row #input-devise { flex: 0 0 150px; width: 150px; padding: 14px 8px; font-size: 0.82rem; white-space: nowrap; text-align: center; color: var(--teal); background: var(--input-bg); border-radius: 11px; cursor: pointer; border: 1px solid var(--border); }
+        .taux-row #input-devise:focus { border-color: var(--teal-border); box-shadow: 0 0 0 3px var(--teal-dim); }
+        .taux-row #input-taux { flex: 1; }
+
+        /* ===== ENERGY CHIPS IN CARD ===== */
+        .energy-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .energy-chips .chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px 6px 11px; min-height: 74px; }
+        .energy-chips .chip.active { background: linear-gradient(180deg, #2fe0cb, #18c3ae); border-color: #2fe0cb; color: #04231d; box-shadow: 0 8px 22px rgba(34,211,196,0.30); }
+        .energy-chips .chip.active .chip-icon { filter: brightness(0.35) saturate(1.6); }
+        .chip[aria-pressed="true"], .chip.active { outline: none; }
+
+        /* ===== CTA / GHOSTS ===== */
+        .btn-cta { width: 100%; margin-top: 24px; padding: 18px 20px; font-size: 1rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; background: linear-gradient(180deg, #2fe0cb, #1ac2ad); color: #04231d; border: none; border-radius: 13px; cursor: pointer; box-shadow: 0 12px 34px rgba(34,211,196,0.32); font-family: inherit; transition: all .22s; }
+        .btn-cta:hover { transform: translateY(-2px); filter: brightness(1.07); box-shadow: 0 16px 38px rgba(34,211,196,0.40); }
+        .btn-cta:active { transform: translateY(0); }
+        .ghost-row { display: flex; align-items: stretch; margin-top: 12px; border: 1px solid var(--border); border-radius: 13px; overflow: hidden; background: var(--card-2); }
+        .ghost-row .btn { flex: 1; border: none; border-radius: 0; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.92rem; padding: 15px 12px; gap: 10px; }
+        .ghost-row .btn:hover { color: var(--text); background: var(--input-bg); transform: none; }
+        .ghost-divider { width: 1px; background: var(--border); }
+        .link-clear { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 14px auto 0; background: none; border: none; color: var(--muted); font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 8px 0; letter-spacing: 0.02em; transition: color .2s; }
+        .link-clear:hover { color: var(--red); }
+        .tools-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+        .tools-row .btn { flex: 1 1 0; padding: 13px 12px; font-size: 0.84rem; font-weight: 600; color: var(--muted); background: var(--card-2); border: 1px solid var(--border); }
+        .tools-row .btn:hover { color: var(--teal); border-color: var(--teal-border); }
+
+        /* ===== NOTE BAR ===== */
+        .note-bar { display: flex; gap: 10px; align-items: flex-start; margin: 22px 2px 0; padding: 0 6px; font-size: 0.78rem; color: var(--muted); line-height: 1.6; }
+        .note-icon { color: var(--teal); flex-shrink: 0; margin-top: 1px; font-size: 0.85rem; }
+
+        /* ===== RESULTS STAGE ===== */
+        .results-stage { display: none; }
+        .results-stage.revealed { display: block; }
+        .advanced { padding: 0; overflow: hidden; }
+        .advanced > summary { list-style: none; cursor: pointer; padding: 18px 20px; font-weight: 700; color: var(--text); font-size: 0.92rem; display: flex; align-items: center; gap: 10px; }
+        .advanced > summary::-webkit-details-marker { display: none; }
+        .advanced > summary::after { content: "▾"; margin-left: auto; color: var(--muted); transition: transform .2s; }
+        .advanced[open] > summary::after { transform: rotate(180deg); }
+        .advanced-body { padding: 0 20px 20px; }
+        .advanced .form-group { margin-bottom: 14px; }
+        .advanced .form-group.full { margin-bottom: 14px; }
+        .pro-fields-group { display: flex; align-items: center; gap: 14px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card-2); }
+        .pro-fields-group .switch { flex-shrink: 0; }
+        .pro-toggle-title { font-weight: 700; font-size: 0.88rem; color: var(--text); margin-bottom: 6px; }
+
+        /* ===== PHOTO PANEL ===== */
+        .photo-panel h3 { color: var(--text); font-size: 0.96rem; margin-bottom: 10px; }
+        .photo-hint { font-size: 0.82rem; color: var(--muted); margin: 0 0 14px; line-height: 1.5; }
+        .photo-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+        .photo-actions .btn { padding: 12px 18px; font-size: 0.88rem; }
+        .foto-status { font-size: 0.85rem; color: var(--teal); font-weight: 600; }
+        .info-i { white-space: nowrap; }
+
+        /* ===== FOOTER BAND ===== */
+        footer.footer-band { margin-top: 36px; padding: 34px 16px 28px; background: #0a0e16; border-top: 1px solid var(--border); border-radius: 18px 18px 0 0; }
+        .footer-band .fb-logo { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #2dd4bf, #0e9f8a) !important; display: inline-flex; align-items: center; justify-content: center; font-size: 1.15rem; box-shadow: 0 4px 14px rgba(45,212,191,0.25); margin-bottom: 10px; }
+        .footer-band .fb-title { font-size: 1.02rem; font-weight: 800; color: var(--text); margin-bottom: 14px; }
+        .footer-band .fb-warn { display: flex; align-items: flex-start; justify-content: center; gap: 9px; max-width: 640px; margin: 0 auto 16px; font-size: 0.78rem; line-height: 1.55; color: #c9d2de; text-align: center; }
+        .footer-band .fb-warn strong { color: #fbbf24; font-weight: 700; }
+        .footer-band .fb-warn .bear-icon { color: #fbbf24; flex-shrink: 0; margin-top: 1px; }
+        .footer-band .fb-copy { font-size: 0.64rem; letter-spacing: 0.14em; color: var(--muted-2); text-transform: uppercase; margin-bottom: 8px; }
+        .footer-band .fb-links { font-size: 0.66rem; letter-spacing: 0.14em; color: var(--muted-2); text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .footer-band .fb-links a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--border-strong); padding-bottom: 1px; transition: color .2s; }
+        .footer-band .fb-links a:hover { color: var(--teal); }
+        .footer-band .fb-links .sep { color: var(--muted-2); }
+
+        /* ===== FAQ (kept from current) ===== */
+        .faq-section { background: var(--card-2); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 18px; }
+        .faq-section h3 { margin: 0 0 14px; color: var(--text); font-size: 0.96rem; }
+        .faq-item summary { cursor: pointer; font-weight: 700; font-size: 0.86rem; color: var(--text); padding: 10px 4px; border-bottom: 1px dashed var(--border); list-style: none; display: flex; align-items: center; gap: 8px; }
+        .faq-item summary::-webkit-details-marker { display: none; }
+        .faq-item summary::after { content: "▸"; margin-left: auto; color: var(--teal); transition: transform .2s; }
+        .faq-item[open] summary::after { transform: rotate(90deg); }
+        .faq-item p { font-size: 0.82rem; color: var(--muted); padding: 10px 4px 14px; line-height: 1.6; margin: 0; border-bottom: 1px dashed var(--border); }
+        .official-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; font-size: 0.82rem; }
+        .official-links a { color: var(--teal); text-decoration: none; border-bottom: 1px dotted var(--teal-border); transition: opacity .2s; }
+        .official-links a:hover { opacity: 0.75; }
+
+        /* ===== OFFICIAL DISCLAIMER ===== */
+        .disclaimer-text { font-size: 0.78rem; color: var(--amber); background: rgba(251,191,36,0.07); border: 1px solid rgba(251,191,36,0.25); border-radius: 12px; padding: 12px 16px; margin: 20px 0 0; line-height: 1.55; text-align: center; }
+
+        /* ===== AUTH PANEL / TOAST / META ===== */
+        .auth-panel { background: var(--card-2); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin: 18px 0 0; }
+        .auth-panel h3 { color: var(--text); }
+        #auth-msg { font-size: 0.88rem; color: var(--muted); margin-top: 10px; }
+        .devis-item { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.84rem; background: var(--input-bg); margin-bottom: 8px; line-height: 1.45; }
+        .devis-item .meta { font-size: 0.74rem; color: var(--muted-2); margin-top: 4px; }
+        .var-note { }
+
+        @media (max-width: 760px) {
+            .energy-chips { grid-template-columns: repeat(2, 1fr); }
+            .taux-row #input-devise { flex: 0 0 120px; width: 120px; }
+        }
+
+        /* ===== PRINT ===== */
+        .print-header, .print-footer { display: none; }
+        @media print {
+            .header, .params-card, .note-bar, .photo-panel, .advanced, .graph-card, .panel, .faq-section, .auth-panel,
+            .variance-note, .tools-row, .disclaimer-text, .footer-band, #watermark, .results-stage > .photo-panel,
+            .photo-actions, .link-clear, .ghost-row, .btn, .btn-icon, .lang-pills, .official-links, .auth-tabs { display: none !important; }
+            body { background: #fff !important; color: #000 !important; padding: 0 !important; background-image: none !important; }
+            .container { box-shadow: none !important; border: none !important; padding: 0 !important; max-width: 100% !important; margin: 0; }
+            .results-stage { display: block !important; }
+            .results-stage .results-card { margin: 0 !important; }
+            .print-header { display: block; margin-bottom: 16px; border-bottom: 2px solid #000; padding-bottom: 8px; }
+            .print-footer { display: block; margin-top: 24px; border-top: 1px solid #000; padding-top: 8px; font-size: 0.8rem; }
+            .results-card { background: #fff !important; border: 1px solid #000 !important; border-radius: 0 !important; }
+            .results-card h3, .results-row .label, .results-row { color: #000 !important; }
+            .results-row.total { color: #000 !important; border-top: 2px solid #000 !important; }
+            .results-row.total .value { color: #000 !important; }
+        }
+
+        @media (max-width: 640px) {
+            .container { padding: 18px 12px 40px; }
+            .card { padding: 18px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .energy-chips { flex-wrap: wrap; }
+            .chip { flex: 1 1 40%; }
+            .logo-sub { font-size: 0.55rem; }
+            .header { padding-bottom: 18px; }
+            .actions-row { flex-wrap: wrap; }
+            .actions-row .btn { flex: 1 1 45%; }
+            .header-right { width: 100%; justify-content: space-between; }
+        }
+    </style>
+</head>
+<body class="lang-fr preview">
+    <div id="watermark" aria-hidden="true"></div>
+    <div class="print-header" id="print-header"></div>
+
+    <main class="container" id="site-main">
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 16v3a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h10v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-3"/>
+                        <path d="M5 13.5 6.6 8.3A2 2 0 0 1 8.5 6.8h7a2 2 0 0 1 1.9 1.5L19 13.5"/>
+                        <rect x="3" y="13" width="18" height="4.5" rx="1.2"/>
+                        <circle cx="7.5" cy="17.5" r="0.6"/><circle cx="16.5" cy="17.5" r="0.6"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>ImportCam Pro</h1>
+                    <div class="logo-sub" data-i18n="subtitle">ANALYSE FISCALE AUTOMOBILE • LOI FINANCES 2026</div>
+                </div>
+            </div>
+            <div class="header-right">
+                <button type="button" class="btn-icon" onclick="toggleAuth()" data-i18n-aria="espace_agence" aria-label="Espace Agence" title="Espace Agence">🔐</button>
+                <button type="button" class="btn-icon" id="theme-toggle" onclick="toggleTheme()" data-i18n-aria="theme_toggle" aria-label="Basculer le thème" title="Basculer le thème">🌙</button>
+                <div class="lang-pills" role="group" aria-label="Langue / Language">
+                    <button type="button" onclick="switchLanguage('fr')" id="btn-fr" class="lang-btn active">FR</button>
+                    <button type="button" onclick="switchLanguage('en')" id="btn-en" class="lang-btn">EN</button>
+                </div>
+            </div>
+        </header>
+
+        <form id="calc-form" autocomplete="off" novalidate>
+            <!-- ═════════ PARAMÈTRES ═════════ -->
+            <section class="card params-card" id="params-card" aria-labelledby="params-titre">
+                <h2 class="card-title" id="params-titre">
+                    <span class="card-title-icon" aria-hidden="true">▤</span>
+                    <span data-i18n="params_titre">Paramètres d'importation</span>
+                </h2>
+
+                <div class="field">
+                    <div class="label-row">
+                        <label for="input-fob" data-i18n="lbl_fob">Valeur FOB</label>
+                        <span class="info-i" data-i18n-title="info_fob">ⓘ</span>
+                    </div>
+                    <input type="number" id="input-fob" value="2500000" min="0" step="50000" inputmode="numeric">
+                </div>
+
+                <div class="field">
+                    <div class="label-row">
+                        <label for="input-fret" data-i18n="lbl_fret">Fret / Transport</label>
+                        <span class="info-i" data-i18n-title="info_fret">ⓘ</span>
+                    </div>
+                    <input type="number" id="input-fret" value="350000" min="0" step="10000" inputmode="numeric">
+                </div>
+
+                <div class="field">
+                    <div class="label-row">
+                        <label for="input-assurance" data-i18n="lbl_assurance">Assurance</label>
+                        <span class="info-i" data-i18n-title="info_assurance">ⓘ</span>
+                    </div>
+                    <div class="input-wrap">
+                        <input type="number" id="input-assurance" value="" min="0" step="5000" inputmode="numeric" placeholder="Auto (1,5 % du FOB)" data-i18n-ph="assurance_ph">
+                        <span class="auto-badge badge-inline" id="assurance-auto-badge">AUTO</span>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <div class="label-row">
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <label for="input-taux" data-i18n="lbl_taux">Taux de change</label>
+                            <span class="info-i" data-i18n-title="info_taux">ⓘ</span>
+                        </div>
+                        <span class="taux-badge" id="taux-live-badge" role="button" tabindex="0" onclick="tauxLive()">▼ <span data-i18n="taux_badge">TAUX ACTUALISÉ EN DIRECT</span></span>
+                    </div>
+                    <div class="taux-row">
+                        <select id="input-devise" aria-label="Devise / Currency">
+                            <option value="XAF">XAF — FCFA</option>
+                            <option value="XOF">XOF — FCFA</option>
+                            <option value="USD">USD — $</option>
+                            <option value="EUR">EUR — €</option>
+                            <option value="CAD">CAD — CA$</option>
+                            <option value="CNY">CNY — ¥ Yuan</option>
+                            <option value="AED">AED — د.إ</option>
+                            <option value="JPY">JPY — ¥ Yen</option>
+                            <option value="GBP">GBP — £</option>
+                            <option value="CHF">CHF — Fr.</option>
+                        </select>
+                        <input type="number" id="input-taux" value="1" min="0" step="0.0001" inputmode="decimal">
+                    </div>
+                    <span class="field-hint" id="taux-hint">1 XAF = 1 FCFA</span>
+                    <span class="field-hint" id="devise-hint" style="display:none;"></span>
+                </div>
+
+                <div class="field">
+                    <div class="label-row">
+                        <label for="input-categorie" data-i18n="lbl_categorie">Catégorie du véhicule</label>
+                        <span class="info-i" data-i18n-title="info_categorie">ⓘ</span>
+                    </div>
+                    <select id="input-categorie">
+                        <option value="tourisme" data-i18n="cat_tourisme">Tourisme (voiture particulière)</option>
+                        <option value="utilitaire" data-i18n="cat_utilitaire">Utilitaire (fourgon / minibus / bus)</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <div class="label-row">
+                        <label id="lbl-energie" data-i18n="lbl_energie">Type d'énergie</label>
+                        <span class="info-i" data-i18n-title="info_energie">ⓘ</span>
+                    </div>
+                    <div class="energy-chips" role="radiogroup" aria-labelledby="lbl-energie">
+                        <button type="button" class="chip active" data-energy="thermique" role="radio" aria-checked="true">
+                            <span class="chip-icon">⛽</span><span class="chip-label" data-i18n="e_thermique">Thermique</span>
+                        </button>
+                        <button type="button" class="chip" data-energy="hybride" role="radio" aria-checked="false">
+                            <span class="chip-icon">🔋</span><span class="chip-label" data-i18n="e_hybride">Hybride</span>
+                        </button>
+                        <button type="button" class="chip" data-energy="electrique" role="radio" aria-checked="false">
+                            <span class="chip-icon">⚡</span><span class="chip-label" data-i18n="e_electrique">Électrique</span>
+                        </button>
+                        <button type="button" class="chip" data-energy="gnc" role="radio" aria-checked="false">
+                            <span class="chip-icon">💨</span><span class="chip-label" data-i18n="e_gnc">GNC / GNL</span>
+                        </button>
+                    </div>
+                    <select id="input-energie" class="energy-select-hidden" aria-hidden="true" tabindex="-1">
+                        <option value="thermique">Thermique (essence/diesel)</option>
+                        <option value="hybride">Hybride</option>
+                        <option value="electrique">Électrique</option>
+                        <option value="gnc">GNC / GNL</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <div class="label-row">
+                        <label for="input-cylindree" data-i18n="lbl_cylindree">Cylindrée du moteur</label>
+                        <span class="info-i" data-i18n-title="info_cylindree">ⓘ</span>
+                    </div>
+                    <select id="input-cylindree">
+                        <option value="2500" data-i18n="cylindree_low">≤ 2 500 cm³ — seuil réduit</option>
+                        <option value="3000" data-i18n="cylindree_high">&gt; 2 500 cm³ — seuil majoré</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <div class="label-row">
+                        <label for="input-annee" data-i18n="lbl_annee">Année de fabrication</label>
+                        <span class="info-i" data-i18n-title="info_annee">ⓘ</span>
+                    </div>
+                    <select id="input-annee"></select>
+                    <span class="field-hint" id="age-hint">Âge fiscal : — ans</span>
+                </div>
+
+                <div class="field">
+                    <div class="label-row">
+                        <label for="input-origine" data-i18n="lbl_origine">Origine du véhicule (statut douanier)</label>
+                        <span class="info-i" data-i18n-title="info_origine">ⓘ</span>
+                    </div>
+                    <select id="input-origine">
+                        <option value="tiers" data-i18n="statut_tiers">Pays tiers — droit commun</option>
+                        <option value="cemacee" data-i18n="statut_cemacee">CEMAC / CEEAC — 0% DD</option>
+                        <option value="ape" data-i18n="statut_ape">UE / APE — 0% DD (&lt;10 ans)</option>
+                    </select>
+                </div>
+
+                <button type="button" class="btn btn-cta" onclick="calculer(true)"><span data-i18n="cta">CALCULER LA RENTABILITÉ</span></button>
+
+                <div class="ghost-row">
+                    <button type="button" class="btn btn-ghost" onclick="printPage()">
+                        <span class="ghost-icon" aria-hidden="true">📄</span><span data-i18n="ghost_pdf">PDF</span>
+                    </button>
+                    <div class="ghost-divider" aria-hidden="true"></div>
+                    <button type="button" class="btn btn-ghost" onclick="partagerWhatsApp()">
+                        <span class="ghost-icon" aria-hidden="true">🔗</span><span data-i18n="ghost_share">Partager la simulation</span>
+                    </button>
+                </div>
+
+                <button type="button" class="link-clear" onclick="effacerChamps()">
+                    <span aria-hidden="true">🧹</span>&nbsp;<span data-i18n="effacer">Effacer / Vider les cases</span>
+                </button>
+            </section>
+
+            <p class="note-bar">
+                <span class="note-icon" aria-hidden="true">ⓘ</span>
+                <span data-i18n="disclaimer_note">Barème Loi de Finances 2026 · DD 0% si &lt;10 ans (APE UE) · Micro-taxes SIMPA incluses · Assurance auto 1,5 % si non renseignée · Vérifiez auprès de la DGD pour toute dérogation.</span>
+            </p>
+
+            <!-- ═════════ RESULTS STAGE (hidden until first calculation) ═════════ -->
+            <div class="results-stage" id="results-stage">
+            <!-- ═════════ PHOTO ═════════ -->
+            <section class="card photo-panel" id="photo-search-panel">
+                <h3 data-i18n="search_photo_titre">🔎 Reconnaissance par photo</h3>
+                <p class="photo-hint" data-i18n="search_photo_hint">Photographiez le véhicule — les caractéristiques détectées sont présentées pour confirmation avant d'être recopiées dans le formulaire.</p>
+                <label class="photo-drop" id="photo-drop">
+                    <input type="file" id="photo-input" accept="image/*">
+                    <div class="photo-icon">📷</div>
+                    <div class="photo-title" data-i18n="search_drop">Glissez une photo ici ou cliquez pour parcourir</div>
+                    <div class="photo-info" id="photo-info" data-i18n="search_no_image">Aucun fichier sélectionné</div>
+                    <img class="photo-preview" id="photo-preview" alt="Aperçu du véhicule">
+                </label>
+                <div class="photo-actions">
+                    <button type="button" class="btn btn-primary" id="btn-auto-recognize" onclick="reconocerAutomatiquement()" data-i18n="search_auto">🧠 Reconnaître le véhicule</button>
+                </div>
+                <div id="auto-result" class="foto-note" style="display:none;"></div>
+                <div class="foto-confirm" id="foto-confirm">
+                    <h4 data-i18n="search_confirm_titre">✔ Confirmer les caractéristiques détectées</h4>
+                    <div class="inline-grid">
+                        <div class="form-group"><label data-i18n="year_label">Année <span class="info-i" data-i18n-title="info_annee">ⓘ</span></label><input type="number" id="foto-annee" min="1980" max="2026" step="1"></div>
+                        <div class="form-group"><label data-i18n="categorie_label">Catégorie <span class="info-i" data-i18n-title="info_categorie">ⓘ</span></label><select id="foto-categorie"><option value="tourisme" data-i18n="cat_tourisme">Tourisme (voiture particulière)</option><option value="utilitaire" data-i18n="cat_utilitaire">Utilitaire (fourgon / minibus / bus)</option></select></div>
+                        <div class="form-group"><label data-i18n="energie_label">Énergie <span class="info-i" data-i18n-title="info_energie">ⓘ</span></label><select id="foto-energie"><option value="thermique" data-i18n="e_thermique">Thermique</option><option value="hybride" data-i18n="e_hybride">Hybride</option><option value="electrique" data-i18n="e_electrique">Électrique</option><option value="gnc" data-i18n="e_gnc">GNC / GNL</option></select></div>
+                        <div class="form-group"><label data-i18n="cyl_label">Cylindrée (cm³) <span class="info-i" data-i18n-title="info_cylindree">ⓘ</span></label><input type="number" id="foto-cylindree" min="0" step="100"></div>
+                        <div class="form-group"><label data-i18n="etat_label">État <span class="info-i" data-i18n-title="info_etat">ⓘ</span></label><select id="foto-etat"><option value="occasion" data-i18n="etat_occasion">D'occasion (second-hand)</option><option value="neuf" data-i18n="etat_neuf">Neuf — 0 km / premier import</option></select></div>
+                        <div class="form-group"><label data-i18n="origine_label">Origine <span class="info-i" data-i18n-title="info_origine">ⓘ</span></label><select id="foto-origine"><option value="tiers" data-i18n="statut_tiers">Pays tiers — droit commun</option><option value="cemacee" data-i18n="statut_cemacee">CEMAC / CEEAC — 0% DD</option><option value="ape" data-i18n="statut_ape">UE / APE — 0% DD (&lt;10 ans)</option></select></div>
+                    </div>
+                    <div class="photo-actions">
+                        <button type="button" class="btn btn-primary" onclick="remplirFormulaire()" data-i18n="search_fill">✔ Remplir le formulaire</button>
+                        <span id="foto-status" class="foto-status"></span>
+                    </div>
+                    <p class="foto-note" data-i18n="search_note">Les caractéristiques détectées sont confirmées ci-dessus puis recopiées dans le formulaire. Seule la liquidation douanière fait foi.</p>
+                </div>
+            </section>
+
+            <!-- ═════════ ADVANCED ═════════ -->
+            <details class="card advanced" id="advanced-details">
+                <summary data-i18n="advanced_titre">⚙ Paramètres avancés</summary>
+                <div class="advanced-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="input-etat" data-i18n="etat">État du véhicule <span class="info-i" data-i18n-title="info_etat">ⓘ</span></label>
+                            <select id="input-etat">
+                                <option value="occasion" data-i18n="etat_occasion">D'occasion (second-hand)</option>
+                                <option value="neuf" data-i18n="etat_neuf">Neuf — 0 km / premier import</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="input-precompte" data-i18n="precompte">Précompte <span class="info-i" data-i18n-title="info_precompte">ⓘ</span></label>
+                            <select id="input-precompte">
+                                <option value="0.10" data-i18n="prec_10">Sans carte titulaire — 10%</option>
+                                <option value="0.02" data-i18n="prec_2">Régime réel — 2%</option>
+                                <option value="0" data-i18n="prec_0">Avec carte / exonéré — 0%</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="input-honoraires" data-i18n="honoraires">Honoraires transitaire <span class="info-i" data-i18n-title="info_honoraires">ⓘ</span></label>
+                            <input type="number" id="input-honoraires" value="100000" min="0" step="10000">
+                        </div>
+                        <div class="form-group">
+                            <label for="input-frais-port" data-i18n="frais_port">Frais port / scanner / dossier <span class="info-i" data-i18n-title="info_fraisport">ⓘ</span></label>
+                            <input type="number" id="input-frais-port" value="150000" min="0" step="10000">
+                        </div>
+                        <div class="form-group full">
+                            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                                <input type="checkbox" id="input-mode-ref" style="width:auto;" onchange="calculer()">
+                                <span data-i18n="mode_ref">Valeur de référence douane (SGS/COSMOS)</span>
+                                <span class="info-i" data-i18n-title="info_moderef">ⓘ</span>
+                            </label>
+                            <input type="number" id="input-valeur-ref" value="" min="0" step="50000" placeholder="Valeur retenue par la douane" style="margin-top:8px;">
+                            <span class="hint" data-i18n="mode_ref_hint">La douane peut imposer sa propre valeur de référence à la place de l'FOB déclaré.</span>
+                        </div>
+                        <div class="form-group full pro-fields-group">
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-mode-pro" onchange="basculerModePro()">
+                                <span class="slider"></span>
+                            </label>
+                            <div>
+                                <div class="pro-toggle-title" data-i18n="pro_mode_label">Activer le Mode Transitaire / Devis Agence</div>
+                                <span id="pro-status-badge" class="pro-badge" data-i18n="pro_locked_badge">Mode Aperçu (Filigrane actif)</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="input-nom-agence" data-i18n="nom_agence">Nom de votre Agence / Transit <span class="info-i" data-i18n-title="info_nom_agence">ⓘ</span></label>
+                            <input type="text" id="input-nom-agence" placeholder="Ex: Express Transit Douala">
+                        </div>
+                        <div class="form-group">
+                            <label for="input-contact-agence" data-i18n="contact_agence">Téléphone / WhatsApp Agence <span class="info-i" data-i18n-title="info_contact_agence">ⓘ</span></label>
+                            <input type="text" id="input-contact-agence" placeholder="Ex: +237 6XX XX XX XX">
+                        </div>
+                        <div class="form-group full">
+                            <label for="input-logo-agence" data-i18n="logo_agence">URL du logo (optionnel) <span class="info-i" data-i18n-title="info_logo_agence">ⓘ</span></label>
+                            <input type="text" id="input-logo-agence" placeholder="https://...">
+                        </div>
+                    </div>
+                </div>
+            </details>
+                <section class="card results-card" id="results-card">
+                    <h3 data-i18n="resultats_titre">Estimation des droits &amp; taxes (2026)</h3>
+                    <div id="results-body"></div>
+                    <div class="results-row total">
+                        <span class="label" data-i18n="total_label">TOTAL (droits, taxes &amp; frais)</span>
+                        <span class="value" id="total-value">—</span>
+                    </div>
+                </section>
+
+                <section class="card graph-card" id="graph-card">
+                    <h3 data-i18n="graph_titre">📊 Répartition du coût (où va votre argent)</h3>
+                    <div id="graph-body"></div>
+                </section>
+
+                <section class="card panel" id="threshold-panel">
+                    <h3 data-i18n="thr_titre">💡 Optimiseur d'âge (accises progressives)</h3>
+                    <div id="threshold-body"></div>
+                </section>
+
+                <section class="card panel" id="comparer-card">
+                    <h3 data-i18n="cmp_titre">⚖️ Comparer un autre scénario</h3>
+                    <div class="inline-grid">
+                        <div class="form-group">
+                            <label for="cmp-age" data-i18n="cmp_age">Âge alternatif (ans) <span class="info-i" data-i18n-title="info_cmp_age">ⓘ</span></label>
+                            <input type="number" id="cmp-age" value="10" min="0" max="40" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="cmp-etat" data-i18n="cmp_etat">État alternatif <span class="info-i" data-i18n-title="info_cmp_etat">ⓘ</span></label>
+                            <select id="cmp-etat">
+                                <option value="occasion" data-i18n="etat_occasion">D'occasion (second-hand)</option>
+                                <option value="neuf" data-i18n="etat_neuf">Neuf — 0 km / premier import</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="justify-content:flex-end;">
+                            <button type="button" class="btn btn-secondary" onclick="comparerScenario()" data-i18n="cmp_btn">Comparer</button>
+                        </div>
+                    </div>
+                    <div id="cmp-body" style="margin-top:12px;"></div>
+                </section>
+
+                <section class="card panel" id="share-card">
+                    <h3 data-i18n="share_titre">🔗 Partager ce devis (lien + QR)</h3>
+                    <div class="share-row">
+                        <button type="button" class="btn btn-share" onclick="copierLien()" data-i18n="share_copy">📋 Copier le lien</button>
+                        <button type="button" class="btn btn-outline" onclick="genererQR()" data-i18n="share_qr">📱 Générer le QR</button>
+                        <div class="link-box" id="share-link"></div>
+                    </div>
+                    <div id="qr-container" style="margin-top:12px;"></div>
+                </section>
+
+                <div class="variance-note" data-i18n="variance">
+                    Estimation indicative basée sur le TEC CEMAC 2026 et la Loi de finances 2026. La douane peut retenir sa propre valeur de référence (SGS/COSMOS) ; seule la liquidation de la Direction Générale des Douanes fait foi.
+                </div>
+
+                <div class="tools-row">
+                    <button type="button" class="btn btn-ghost" onclick="envoyerGmail()" data-i18n="btn_gmail">📧 Envoyer par Gmail</button>
+                    <button type="button" class="btn btn-ghost" onclick="sauverDevis()" data-i18n="btn_save">💾 Sauver le devis</button>
+                    <button type="button" class="btn btn-ghost" onclick="ouvrirPaiement()" data-i18n="btn_pro">🔓 Débloquer le Mode Agence</button>
+                </div>
+
+                <section class="card faq-section">
+                    <h3 data-i18n="faq_titre">Questions fréquentes (2026)</h3>
+                    <div id="faq-fr">
+                        <details class="faq-item"><summary>Quelle est la base de calcul des droits ?</summary>
+                            <p>La douane camerounaise applique la méthode <strong>CIF</strong> (Coût + Assurance + Fret). Tous les droits et taxes se calculent à partir de cette valeur. Vous pouvez aussi saisir la <strong>valeur de référence douane</strong> (SGS/COSMOS) si la douane en impose une.</p></details>
+                        <details class="faq-item"><summary>Pourquoi l'âge du véhicule change-t-il tout ?</summary>
+                            <p>Depuis la Loi de finances 2026, l'<strong>accise</strong> est progressive : tourisme ≤ 2 500 cm³ → 0% avant 12 ans, 12,5% de 12 à 20 ans, 25% au-delà. Les véhicules électriques et GNC/GNL sont exonérés.</p></details>
+                        <details class="faq-item"><summary>Qu'est-ce que la taxe CIVIC (29 813 FCFA) ?</summary>
+                            <p>Depuis le 1ᵉʳ juillet 2025, toute voiture d'occasion importée paie la « taxe sur la vérification à l'importation » de <strong>29 813 FCFA TTC</strong>. Un véhicule neuf paie la taxe SGS (0,95% du FOB + TVA, min. 110 000 FCFA).</p></details>
+                        <details class="faq-item"><summary>Quelles sont les nouveautés 2026 ?</summary>
+                            <p>Suppression de la procédure PIVO, <strong>DI obligatoire</strong> dès 1 000 000 FCFA FOB, grille d'accises progressive, et <strong>Attestation de Conformité Fiscale (ACF)</strong> obligatoire pour les particuliers. L'import passe par un Commissionnaire en Douane Agréé.</p></details>
+                        <details class="faq-item"><summary>Existe-t-il des exonérations ?</summary>
+                            <p>Oui : origine <strong>CEMAC/CEEAC agréée</strong> (DD 0%), véhicules <strong>UE/APE de moins de 10 ans</strong> (DD 0%), véhicules <strong>électriques</strong> (accise 0%, et −50% sur la valeur taxable si neufs jusqu'au 31/12/2026).</p></details>
+                    </div>
+                    <div id="faq-en" style="display:none;">
+                        <details class="faq-item"><summary>What is the tax base?</summary>
+                            <p>Cameroon Customs uses the <strong>CIF</strong> method (Cost + Insurance + Freight). You can also enter the <strong>customs reference value</strong> (SGS/COSMOS) if Customs imposes one.</p></details>
+                        <details class="faq-item"><summary>Why does the vehicle's age change everything?</summary>
+                            <p>Since the 2026 Finance Law, <strong>excise duty</strong> is progressive: tourisme ≤ 2 500 cm³ → 0% before 12 yrs, 12.5% from 12 to 20 yrs, 25% beyond. Electric and CNG/LNG vehicles are excise-exempt.</p></details>
+                        <details class="faq-item"><summary>What is the CIVIC tax (29,813 FCFA)?</summary>
+                            <p>Since 1 July 2025, every imported used car pays the "import verification tax" of <strong>29,813 FCFA incl. VAT</strong>. A new vehicle instead pays the SGS verification tax (0.95% of FOB + VAT, min. 110,000 FCFA).</p></details>
+                        <details class="faq-item"><summary>What's new in 2026?</summary>
+                            <p>PIVO removed, mandatory Import Declaration above 1,000,000 FCFA FOB, progressive excise scale, and a mandatory Tax Compliance Certificate (ACF). Import must go through a Licensed Customs Broker.</p></details>
+                        <details class="faq-item"><summary>Are there exemptions?</summary>
+                            <p>Yes: <strong>CEMAC/CEEAC approved</strong> origin (0% duty), <strong>EU/EPA under 10 years</strong> (0% duty), <strong>electric</strong> vehicles (0% excise, −50% on taxable value if new until 31/12/2026).</p></details>
+                    </div>
+                    <div class="official-links">
+                        <a href="https://portran.cm" target="_blank" rel="noopener">🔎 Vérification COSMOS (portran.cm)</a>
+                        <a href="https://www.douane.cm" target="_blank" rel="noopener">🏛️ Direction Générale des Douanes</a>
+                        <a href="https://simpa.guichetunique.cm" target="_blank" rel="noopener">🧮 Simulateur officiel SIMPA</a>
+                        <a href="https://www.finances.cm" target="_blank" rel="noopener">📜 Loi de finances 2026</a>
+                    </div>
+                </section>
+            </div>
+        </form>
+
+        <!-- AUTH -->
+        <div class="auth-panel" id="auth-panel" style="display:none;">
+            <h3 data-i18n="espace_agence">🔐 Espace Agence</h3>
+            <div class="auth-tabs">
+                <div class="auth-tab active" id="tab-login" onclick="setTab('login')" data-i18n="tab_login">Connexion</div>
+                <div class="auth-tab" id="tab-signup" onclick="setTab('signup')" data-i18n="tab_signup">Inscription</div>
+            </div>
+            <div class="inline-grid">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="auth-email" placeholder="agence@exemple.cm">
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="auth-pass" placeholder="••••••••">
+                </div>
+            </div>
+            <div class="photo-actions">
+                <button type="button" class="btn btn-primary" onclick="authAction()" id="auth-btn" data-i18n="tab_login">Se connecter</button>
+                <button type="button" class="btn btn-reset" onclick="deconnecter()" id="auth-logout" style="display:none;" data-i18n="btn_deco">Se déconnecter</button>
+            </div>
+            <div id="auth-msg"></div>
+            <div id="mes-devis" style="margin-top:16px;"></div>
+        </div>
+
+        <div class="disclaimer-text" data-i18n="disclaimer">
+            ImportCam Pro — simulateur indicatif. Aucune valeur officielle. Consultez un Commissionnaire en Douane Agréé ou la DGD (SIMPA) avant tout achat.
+        </div>
+
+        <!-- ═════════ FOOTER ═════════ -->
+        <footer class="footer-band">
+            <div class="fb-logo" aria-hidden="true">🚗</div>
+            <div class="fb-title">ImportCam Pro</div>
+            <p class="fb-warn">
+                <span class="bear-icon" aria-hidden="true">⚠</span>
+                <span class="warn-text"><strong data-i18n="warn_word">Avertissement :</strong> <span data-i18n="footer_warn">Les montants calculés dans le cadre de cette simulation ne sont que des estimations basées sur la Loi de Finances 2026 et les forfaits portuaires habituels. La liquidation douanière finale générée par le système CAMCIS au débarcadère fait seule foi.</span></span>
+            </p>
+            <div class="fb-copy" data-i18n="footer_copy">COPYRIGHT © 2026 IMPORTCAM PRO. TOUS DROITS RÉSERVÉS.</div>
+            <div class="fb-links">
+                <a href="#" data-i18n="footer_link_1">CONDITIONS D'UTILISATION</a>
+                <span class="sep" aria-hidden="true">•</span>
+                <a href="#" data-i18n="footer_link_2">MENTIONS LÉGALES</a>
+            </div>
+        </footer>
+    </main>
+
+    <!-- MODALE DE PAIEMENT -->
+    <div class="modal-backdrop" id="modal-paiement">
+        <div class="modal-card">
+            <h3 data-i18n="modal_titre">Débloquer le Mode Agence</h3>
+            <div class="modal-sub" data-i18n="modal_sub">Devis personnalisé sans filigrane, branding et export PDF.</div>
+            <div class="plan-option selected" data-plan="apercu" onclick="selectionnerPlan(this)">
+                <div><div class="plan-name" data-i18n="plan_apercu_nom">Pack Aperçu</div>
+                    <div class="plan-desc" data-i18n="plan_apercu_desc">Gratuit — filigrane, 5 calculs/jour</div></div>
+                <div class="plan-price">0 FCFA</div>
+            </div>
+            <div class="plan-option" data-plan="agence" onclick="selectionnerPlan(this)">
+                <div><div class="plan-name" data-i18n="plan_agence_nom">Pack Agence</div>
+                    <div class="plan-desc" data-i18n="plan_agence_desc">Sans filigrane, devis WhatsApp, branding</div></div>
+                <div class="plan-price">5 000 FCFA/mois</div>
+            </div>
+            <div class="plan-option" data-plan="pro" onclick="selectionnerPlan(this)">
+                <div><div class="plan-name" data-i18n="plan_pro_nom">Pack Pro</div>
+                    <div class="plan-desc" data-i18n="plan_pro_desc">Multi-devis, export PDF, API, support</div></div>
+                <div class="plan-price">15 000 FCFA/mois</div>
+            </div>
+            <div class="pay-methods">
+                <button type="button" class="btn btn-pro" onclick="lancerPaiement('momo')">MTN MoMo</button>
+                <button type="button" class="btn btn-pro" onclick="lancerPaiement('orange')">Orange Money</button>
+                <button type="button" class="btn btn-secondary" onclick="lancerPaiement('stripe')">Carte / Stripe</button>
+                <button type="button" class="btn btn-secondary" onclick="lancerPaiement('fedapay')">FedaPay</button>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-reset" onclick="fermerPaiement()">Annuler</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="print-footer" id="print-footer"></div>
+
+    <script>
+        /* ===== CONFIG SUPABASE ===== */
+        const SUPABASE_URL = 'https://ywsudotxlrbhllskpcoz.supabase.co';
+        const SUPABASE_ANON = 'sb_publishable_Wryk0T8PiLnJtxHRxsJk3Q_Vqvpn4x4';
+        let sb = (typeof supabase !== 'undefined') ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON) : null;
+        let currentUser = null, currentAgency = null;
+
+        /* ===== DONNÉES / CONSTANTES ===== */
+        const TAUX = {
+            ddTourisme: 0.30, ddUtilitaire: 0.10, tva: 0.1925, cacAccise: 0.05, dao: 0.01,
+            tci: 0.01, cia: 0.002, ohada: 0.0005, rid: 0.01, civicUsed: 29813,
+            sgsNewRate: 0.0095, sgsNewMin: 110000
+        };
+
+        const I18N = {
+            fr: {
+                subtitle: "ANALYSE FISCALE AUTOMOBILE • LOI FINANCES 2026",
+                espace_agence: "Espace Agence", theme_toggle: "Basculer le thème",
+                params_titre: "Paramètres d'importation",
+                lbl_fob: "Valeur FOB", lbl_fret: "Fret / Transport", lbl_assurance: "Assurance",
+                assurance_ph: "Auto (1,5 % du FOB)", assurance_hint: "Forfait 1,5 % du FOB si non justifié",
+                lbl_taux: "Taux de change", taux_badge: "TAUX ACTUALISÉ EN DIRECT",
+                lbl_categorie: "Catégorie du véhicule", lbl_energie: "Type d'énergie",
+                e_thermique: "Thermique", e_hybride: "Hybride", e_electrique: "Électrique", e_gnc: "GNC / GNL",
+                lbl_cylindree: "Cylindrée du moteur", cylindree_low: "≤ 2 500 cm³ — seuil réduit", cylindree_high: "> 2 500 cm³ — seuil majoré",
+                lbl_annee: "Année de fabrication", lbl_origine: "Origine du véhicule (statut douanier)",
+                cat_tourisme: "Tourisme (voiture particulière)", cat_utilitaire: "Utilitaire (fourgon / minibus / bus)",
+                info_fob: "Prix d'achat du véhicule hors frais de transport (FOB = Free On Board). Base de calcul des droits, taxes et frais (base CIF).",
+                info_fret: "Transport maritime, aérien ou terrestre + manutention jusqu'au port de débarquement (CIF = FOB + Assurance + Fret).",
+                info_assurance: "Assurance de transport (maritime). Si non renseignée, la valeur est fixée forfaitairement à 1,5 % du FOB.",
+                info_taux: "Taux de conversion de la devise sélectionnée vers le FCFA (XAF/XOF : parité 1 FCFA). Cliquez sur le badge pour actualiser en direct.",
+                info_categorie: "Tourisme (voiture particulière) ou utilitaire (fourgon, minibus, bus, buse). Les taux de droits diffèrent (tourisme 30 %, utilitaire 10 %).",
+                info_energie: "Thermique (essence/diesel), hybride, électrique ou GNC/GNL. Les véhicules électriques et GNC/GNL sont exonérés d'accise.",
+                info_cylindree: "Cylindrée du moteur en cm³. Seuil fiscal : ≤ 2 500 cm³ (accises réduites) vs > 2 500 cm³ (accises majorées).",
+                info_annee: "Année de première immatriculation. Âge fiscal = 2026 − année de mise en circulation ; accises progressives (0 % < 12 ans, 12,5 % de 12 à 20 ans, 25 % au-delà).",
+                info_origine: "Pays d'origine du véhicule : Pays tiers (droit commun), CEMAC/CEEAC (DD 0 %), UE/APE (DD 0 % < 10 ans). Influe aussi sur les micro-taxes TCI/CIA.",
+                info_etat: "État du véhicule à l'importation : occasion (taxe CIVIC 29 813 FCFA) ou neuf (taxe SGS 0,95 % du FOB, min. 110 000 FCFA TTC).",
+                info_precompte: "Retenue à la source sur le véhicule. Sans carte titulaire : 10 % · Régime réel : 2 % · Avec carte : 0 %.",
+                info_honoraires: "Honoraires de transitaire / agent en douane (dédouanement, dossier, suivi). Montant négocié, ajouté au total.",
+                info_fraisport: "Frais de port, scanner et dossier (douane/port). Ajoutés au total.",
+                info_moderef: "Cochez pour saisir la valeur de référence retenue par la douane (SGS/COSMOS) à la place de l'FOB déclaré.",
+                info_nom_agence: "Nom de l'agence / transit affiché sur le devis (PDF / WhatsApp).",
+                info_contact_agence: "Téléphone / WhatsApp de l'agence, affiché sur le devis.",
+                info_logo_agence: "URL d'image (logo) affiché sur le devis et le PDF. Optionnel.",
+                info_cmp_age: "Âge alternatif à comparer pour repérer le palier d'accise le plus avantageux.",
+                info_cmp_etat: "État alternatif (occasion/neuf) à comparer.",
+                statut_tiers: "Pays tiers — droit commun", statut_cemacee: "CEMAC / CEEAC — 0% DD", statut_ape: "UE / APE — 0% DD (<10 ans)",
+                cta: "CALCULER LA RENTABILITÉ", ghost_pdf: "PDF", ghost_share: "Partager la simulation",
+                effacer: "Effacer / Vider les cases",
+                disclaimer_note: "Barème Loi de Finances 2026 · DD 0% si <10 ans (APE UE) · Micro-taxes SIMPA incluses · Assurance auto 1,5 % si non renseignée · Vérifiez auprès de la DGD pour toute dérogation.",
+                advanced_titre: "⚙ Paramètres avancés",
+                etat: "État du véhicule", etat_occasion: "D'occasion (second-hand)", etat_neuf: "Neuf — 0 km / premier import",
+                precompte: "Précompte", prec_10: "Sans carte titulaire — 10%", prec_2: "Régime réel — 2%", prec_0: "Avec carte / exonéré — 0%",
+                honoraires: "Honoraires transitaire", frais_port: "Frais port / scanner / dossier",
+                mode_ref: "Valeur de référence douane (SGS/COSMOS)", mode_ref_hint: "La douane peut imposer sa propre valeur de référence à la place de l'FOB déclaré.",
+                pro_mode_label: "Activer le Mode Transitaire / Devis Agence",
+                pro_locked_badge: "Mode Aperçu (Filigrane actif)", pro_unlocked_badge: "Mode Agence débloqué",
+                nom_agence: "Nom de votre Agence / Transit", contact_agence: "Téléphone / WhatsApp Agence", logo_agence: "URL du logo (optionnel)",
+                search_photo_titre: "🔎 Reconnaissance par photo",
+                search_photo_hint: "Photographiez le véhicule — les caractéristiques détectées sont présentées pour confirmation avant d'être recopiées dans le formulaire.",
+                search_drop: "Glissez une photo ici ou cliquez pour parcourir", search_no_image: "Aucun fichier sélectionné",
+                search_auto: "🧠 Reconnaître le véhicule", search_confirm_titre: "✔ Confirmer les caractéristiques détectées",
+                search_fill: "✔ Remplir le formulaire",
+                search_note: "Les caractéristiques détectées sont confirmées ci-dessus puis recopiées dans le formulaire. Seule la liquidation douanière fait foi.",
+                year_label: "Année", categorie_label: "Catégorie", energie_label: "Énergie", cyl_label: "Cylindrée (cm³)",
+                etat_label: "État", origine_label: "Origine",
+                resultats_titre: "Estimation des droits & taxes (2026)", total_label: "TOTAL (droits, taxes & frais)",
+                graph_titre: "📊 Répartition du coût (où va votre argent)",
+                thr_titre: "💡 Optimiseur d'âge (accises progressives)",
+                cmp_titre: "⚖️ Comparer un autre scénario", cmp_age: "Âge alternatif (ans)", cmp_etat: "État alternatif", cmp_btn: "Comparer",
+                share_titre: "🔗 Partager ce devis (lien + QR)", share_copy: "📋 Copier le lien", share_qr: "📱 Générer le QR",
+                variance: "Estimation indicative basée sur le TEC CEMAC 2026 et la Loi de finances 2026. La douane peut retenir sa propre valeur de référence (SGS/COSMOS) ; seule la liquidation de la Direction Générale des Douanes fait foi.",
+                btn_gmail: "📧 Envoyer par Gmail", btn_save: "💾 Sauver le devis", btn_pro: "🔓 Débloquer le Mode Agence",
+                btn_reset: "↺ Réinitialiser", outils_titre: "Outils",
+                faq_titre: "Questions fréquentes (2026)",
+                disclaimer: "ImportCam Pro — simulateur indicatif. Aucune valeur officielle. Consultez un Commissionnaire en Douane Agréé ou la DGD (SIMPA) avant tout achat.",
+                btn_deco: "Se déconnecter", tab_login: "Connexion", tab_signup: "Inscription",
+                modal_titre: "Débloquer le Mode Agence", modal_sub: "Devis personnalisé sans filigrane, branding et export PDF.",
+                plan_apercu_nom: "Pack Aperçu", plan_apercu_desc: "Gratuit — filigrane, 5 calculs/jour",
+                plan_agence_nom: "Pack Agence", plan_agence_desc: "Sans filigrane, devis WhatsApp, branding",
+                plan_pro_nom: "Pack Pro", plan_pro_desc: "Multi-devis, export PDF, API, support",
+                r_cif: "Valeur CIF (base)", r_dd: "Droit de douane (DD)", r_accise: "Droit d'accise (âge/cylindrée)",
+                r_dao: "Accise spéciale « ordures » (DAO)", r_tva: "TVA à l'importation (19,25%)",
+                r_tci: "TCI CEMAC (1%)", r_cia: "Contribution intégration africaine (0,2%)",
+                r_ohada: "Prélèvement OHADA (0,05%)", r_rid: "Redevance informatique (1%)",
+                r_civic: "Taxe CIVIC (occasion)", r_sgs: "Taxe vérification SGS (neuf)", r_precompte: "Précompte",
+                r_honoraires: "Honoraires transitaire", r_frais_port: "Frais port / scanner / dossier",
+                r_ratio: "soit", age_none: "Âge fiscal : — ans", age_txt: (a) => `Âge fiscal : ${a} ans`,
+                accise_zero: "Exonération d'accise (électrique / GNC-GNL / récent).", taux_dd: (t) => `Taux appliqué : ${(t*100).toFixed(0)}%`,
+                origine_zero: "Origine préférentielle : DD à 0%.",
+                pay_confirm: "Paiement : intégration à configurer (MTN MoMo / Orange Money / Stripe / FedaPay).",
+                thr_saved: (amt) => `💡 Astuce : importez avant le prochain palier pour économiser environ ${fmt(amt)} FCFA d'accises.`,
+                thr_ok: "✅ Votre véhicule est dans la tranche la plus favorable (accise minimale).",
+                cmp_result: (diff) => diff <= 0 ? `Ce scénario est moins cher de ${fmt(-diff)} FCFA.` : `Ce scénario coûte ${fmt(diff)} FCFA de plus.`,
+                cmp_total: (t) => `Total alternatif : ${fmt(t)} FCFA`,
+                thr_is_elec: "⚡ Véhicule exonéré d'accise (électrique / GNC-GNL) : pas d'optimisation d'âge nécessaire.",
+                warn_word: "Avertissement :",
+                footer_warn: "Les montants calculés dans le cadre de cette simulation ne sont que des estimations basées sur la Loi de Finances 2026 et les forfaits portuaires habituels. La liquidation douanière finale générée par le système CAMCIS au débarcadère fait seule foi.",
+                footer_copy: "COPYRIGHT © 2026 IMPORTCAM PRO. TOUS DROITS RÉSERVÉS.",
+                footer_link_1: "CONDITIONS D'UTILISATION", footer_link_2: "MENTIONS LÉGALES"
+            },
+            en: {
+                subtitle: "AUTOMOTIVE TARIFF & FISCAL ANALYSIS • FINANCE ACT 2026",
+                espace_agence: "Agency Space", theme_toggle: "Toggle theme",
+                params_titre: "Import Parameters",
+                lbl_fob: "FOB Value", lbl_fret: "Freight & Carriage Costs", lbl_assurance: "Insurance Premium",
+                assurance_ph: "Auto (1.5% of FOB)", assurance_hint: "Auto (1.5%) if not justified",
+                lbl_taux: "Exchange Rate", taux_badge: "LIVE RATE FETCHED",
+                lbl_categorie: "Vehicle Category", lbl_energie: "Powertrain / Energy Source",
+                e_thermique: "Combustion", e_hybride: "Hybrid", e_electrique: "Electric", e_gnc: "CNG / LNG",
+                lbl_cylindree: "Engine Displacement", cylindree_low: "≤ 2,500 cc — reduced threshold", cylindree_high: "> 2,500 cc — increased threshold",
+                lbl_annee: "Year of Manufacture", lbl_origine: "Vehicle origin (customs status)",
+                cat_tourisme: "Tourism (passenger car)", cat_utilitaire: "Utility (van / minibus / bus)",
+                info_fob: "Purchase price of the vehicle excluding transport costs (FOB = Free On Board). Base for duties, taxes and fees (CIF base).",
+                info_fret: "Sea, air or road freight + handling to the port of discharge (CIF = FOB + Insurance + Freight).",
+                info_assurance: "Transport insurance (marine). If not entered, a 1.5% forfait on the FOB is applied.",
+                info_taux: "Exchange rate of the selected currency into FCFA (XAF/XOF: parity 1 FCFA). Click the badge to refresh live.",
+                info_categorie: "Tourism (passenger car) or utility (van, minibus, bus). Duty rates differ (tourism 30%, utility 10%).",
+                info_energie: "Combustion (petrol/diesel), hybrid, electric or CNG/LNG. Electric and CNG/LNG vehicles are excise-exempt.",
+                info_cylindree: "Engine displacement in cm³. Fiscal threshold: ≤ 2,500 cc (lower excise) vs > 2,500 cc (higher excise).",
+                info_annee: "First registration year. Fiscal age = 2026 − year of registration; progressive excise (0% < 12 yrs, 12.5% from 12 to 20 yrs, 25% beyond).",
+                info_origine: "Country of origin of the vehicle: Third country (common duty), CEMAC/CEEAC (0% duty), EU/EPA (0% duty < 10 yrs). Also affects TCI/CIA micro-taxes.",
+                info_etat: "Vehicle status at import: Used (CIVIC tax 29,813 FCFA) or New (SGS tax 0.95% of FOB, min. 110,000 FCFA incl. VAT).",
+                info_precompte: "Withholding tax on the vehicle. No certificate: 10% · Real regime: 2% · With card: 0%.",
+                info_honoraires: "Broker fees (clearance, filing, tracking). Negotiated amount, added to the total.",
+                info_fraisport: "Port, scanner and filing fees (customs/port). Added to the total.",
+                info_moderef: "Tick to enter the customs reference value imposed (SGS/COSMOS) instead of the declared FOB.",
+                info_nom_agence: "Agency / transit name displayed on the quote (PDF / WhatsApp).",
+                info_contact_agence: "Agency phone / WhatsApp, displayed on the quote.",
+                info_logo_agence: "Image URL (logo) displayed on the quote and PDF. Optional.",
+                info_cmp_age: "Alternative age to compare for the most favorable excise band.",
+                info_cmp_etat: "Alternative status (used/new) to compare.",
+                statut_tiers: "Third country — common duty", statut_cemacee: "CEMAC / CEEAC — 0% duty", statut_ape: "EU / EPA — 0% duty (<10 yrs)",
+                cta: "CALCULATE PROFITABILITY", ghost_pdf: "PDF", ghost_share: "Share Simulation",
+                effacer: "Clear / Reset Fields",
+                disclaimer_note: "2026 Finance Act schedule · 0% duty if <10 yrs (EU EPA) · SIMPA micro-taxes included · Auto insurance 1.5% if not entered · Check with DGD for any exemption.",
+                advanced_titre: "⚙ Advanced Settings",
+                etat: "Vehicle status", etat_occasion: "Used (second-hand)", etat_neuf: "New — 0 km / first import",
+                precompte: "Withholding", prec_10: "No tax certificate — 10%", prec_2: "Real regime — 2%", prec_0: "With card / exempt — 0%",
+                honoraires: "Broker fees", frais_port: "Port / scanner / filing fees",
+                mode_ref: "Customs reference value (SGS/COSMOS)", mode_ref_hint: "Customs may impose its own reference value instead of the declared FOB.",
+                pro_mode_label: "Enable Broker / Agency Quote Mode",
+                pro_locked_badge: "Preview Mode (Watermark active)", pro_unlocked_badge: "Agency Mode unlocked",
+                nom_agence: "Your Agency / Transit Name", contact_agence: "Agency Phone / WhatsApp", logo_agence: "Logo URL (optional)",
+                search_photo_titre: "🔎 Photo recognition",
+                search_photo_hint: "Snap the vehicle — detected characteristics are presented for confirmation before being copied into the form.",
+                search_drop: "Drag a photo here or click to browse", search_no_image: "No file selected",
+                search_auto: "🧠 Recognize the vehicle", search_confirm_titre: "✔ Confirm the detected characteristics",
+                search_fill: "✔ Fill the form",
+                search_note: "Detected characteristics are confirmed above, then copied into the form. Only the customs liquidation is authoritative.",
+                year_label: "Year", categorie_label: "Category", energie_label: "Energy", cyl_label: "Displacement (cc)",
+                etat_label: "Condition", origine_label: "Origin",
+                resultats_titre: "Estimated duties & taxes (2026)", total_label: "TOTAL (duties, taxes & fees)",
+                graph_titre: "📊 Cost breakdown (where your money goes)",
+                thr_titre: "💡 Age optimizer (progressive excise)",
+                cmp_titre: "⚖️ Compare another scenario", cmp_age: "Alternative age (yrs)", cmp_etat: "Alternative condition", cmp_btn: "Compare",
+                share_titre: "🔗 Share this quote (link + QR)", share_copy: "📋 Copy link", share_qr: "📱 Generate QR",
+                variance: "Indicative estimate based on the 2026 CEMAC TEC and the 2026 Finance Act. Customs may use its own reference value (SGS/COSMOS); only the DGD liquidation is authoritative.",
+                btn_gmail: "📧 Send via Gmail", btn_save: "💾 Save quote", btn_pro: "🔓 Unlock Agency Mode",
+                btn_reset: "↺ Reset", outils_titre: "Tools",
+                faq_titre: "Frequently asked questions (2026)",
+                disclaimer: "ImportCam Pro — indicative simulator. No official value. Consult a Licensed Customs Broker or the DGD (SIMPA) before any purchase.",
+                btn_deco: "Log out", tab_login: "Login", tab_signup: "Sign up",
+                modal_titre: "Unlock Agency Mode", modal_sub: "Custom quote without watermark, branding & PDF export.",
+                plan_apercu_nom: "Preview Pack", plan_apercu_desc: "Free — watermark, 5 calcs/day",
+                plan_agence_nom: "Agency Pack", plan_agence_desc: "No watermark, WhatsApp quotes, branding",
+                plan_pro_nom: "Pro Pack", plan_pro_desc: "Multi-quote, PDF export, API, support",
+                r_cif: "CIF value (base)", r_dd: "Customs duty (DD)", r_accise: "Excise duty (age/engine)",
+                r_dao: "Special 'waste' excise (DAO)", r_tva: "Import VAT (19.25%)",
+                r_tci: "CEMAC integration tax (1%)", r_cia: "African integration contribution (0.2%)",
+                r_ohada: "OHADA levy (0.05%)", r_rid: "Computer fee (1%)",
+                r_civic: "CIVIC tax (used)", r_sgs: "SGS verification tax (new)", r_precompte: "Withholding tax",
+                r_honoraires: "Customs broker fees", r_frais_port: "Port / scanner / filing fees",
+                r_ratio: "i.e.", age_none: "Fiscal age: — yrs", age_txt: (a) => `Fiscal age: ${a} yrs`,
+                accise_zero: "Excise exemption (electric / CNG-LNG / recent).", taux_dd: (t) => `Rate applied: ${(t*100).toFixed(0)}%`,
+                origine_zero: "Preferential origin: 0% duty.",
+                pay_confirm: "Payment: integration to configure (MTN MoMo / Orange Money / Stripe / FedaPay).",
+                thr_saved: (amt) => `💡 Tip: import before the next threshold to save about ${fmt(amt)} FCFA in excise.`,
+                thr_ok: "✅ Your vehicle is in the most favorable band (minimum excise).",
+                cmp_result: (diff) => diff <= 0 ? `This scenario is cheaper by ${fmt(-diff)} FCFA.` : `This scenario costs ${fmt(diff)} FCFA more.`,
+                cmp_total: (t) => `Alternative total: ${fmt(t)} FCFA`,
+                thr_is_elec: "⚡ Excise-exempt vehicle (electric / CNG-LNG): no age optimization needed.",
+                warn_word: "Disclaimer:",
+                footer_warn: "The amounts calculated in this simulation are only estimates based on the 2026 Finance Act and standard port charges. The final customs assessment generated by the CAMCIS system at the port of discharge shall prevail.",
+                footer_copy: "COPYRIGHT © 2026 IMPORTCAM PRO. ALL RIGHTS RESERVED.",
+                footer_link_1: "TERMS OF USE", footer_link_2: "LEGAL NOTICE"
+            }
+        };
+        let LANG = 'fr';
+
+        /* ===== UTILITAIRES ===== */
+        const fmt = (n) => new Intl.NumberFormat(LANG === 'fr' ? 'fr-CM' : 'en-CM', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(Math.round(n || 0));
+        const $ = (id) => document.getElementById(id);
+        const ageFiscal = (annee) => { const y = parseInt(annee, 10); return (isNaN(y)) ? null : new Date().getFullYear() - y; };
+
+        /* ===== UI HELPERS (redesign) ===== */
+        function revealStage() { const st = $('results-stage'); if (st) st.classList.add('revealed'); }
+        function syncEnergiePills() {
+            const v = $('input-energie').value;
+            document.querySelectorAll('.chip').forEach(btn => {
+                const active = btn.dataset.energy === v;
+                btn.classList.toggle('active', active);
+                btn.setAttribute('aria-checked', active ? 'true' : 'false');
+            });
+        }
+        function updateAssuranceBadge() {
+            const v = ($('input-assurance').value || '').trim();
+            const badge = $('assurance-auto-badge');
+            if (badge) badge.style.display = v ? 'none' : 'inline-flex';
+        }
+        function coerceAnnee(v) {
+            const n = parseInt(v, 10);
+            const y = new Date().getFullYear();
+            if (isNaN(n) || n < 1980 || n > y + 1) return '2014';
+            return String(n);
+        }
+        function coerceCyl() {
+            const sel = $('input-cylindree');
+            if (!sel) return;
+            const v = parseFloat(sel.value);
+            if (isNaN(v)) { sel.value = '2500'; return; }
+            sel.value = (v <= 2500) ? '2500' : '3000';
+        }
+        function coerceCylFromValue(v) { const n = parseFloat(v); if (isNaN(n) || n <= 0) return '2500'; return n <= 2500 ? '2500' : '3000'; }
+        function populateAnneeYears() {
+            const sel = $('input-annee');
+            if (!sel) return;
+            const keep = sel.value;
+            const yMax = new Date().getFullYear();
+            let html = '';
+            for (let y = yMax; y >= 1980; y--) html += `<option value="${y}">${y}</option>`;
+            sel.innerHTML = html;
+            const ok = [...sel.options].some(o => o.value === keep);
+            sel.value = (ok && keep) ? keep : '2014';
+        }
+        function syncUIFromForm() {
+            syncEnergiePills();
+            coerceCyl();
+            updateAssuranceBadge();
+            majTauxHint();
+            majDeviseHint();
+            majAgeHint();
+        }
+        function effacerChamps() {
+            ['input-fob','input-fret','input-assurance','input-honoraires','input-frais-port','input-valeur-ref'].forEach(id => { const el = $(id); if (el) el.value = ''; });
+            const m = $('input-mode-ref'); if (m) m.checked = false;
+            coerceCyl();
+            updateAssuranceBadge();
+            calculer(true);
+            const card = $('params-card');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        function printPage() {
+            revealStage();
+            calculer(true);
+            window.print();
+        }
+
+        /* ===== MOTEUR DE CALCUL (validé) ===== */
+        function tauxAccise(cat, age, energie, cyl) {
+            if (energie === 'electrique' || energie === 'gnc') return 0;
+            if (cat === 'tourisme') {
+                if (cyl <= 2500) { if (age < 12) return 0; if (age <= 20) return 0.125; return 0.25; }
+                else { if (age <= 15) return 0.125; return 0.25; }
+            }
+            if (cat === 'utilitaire') { if (age < 15) return 0; if (age <= 20) return 0.125; return 0.25; }
+            return 0;
+        }
+
+        function compute(p) {
+            const cat = p.categorie, energie = p.energie, cyl = p.cylindree, age = p.age, etat = p.etat, origine = p.origine;
+            const fob = p.fob, fret = p.fret, assurance = p.assurance;
+            const precompteRate = p.precompteRate || 0;
+            const honoraires = p.honoraires || 0, fraisPort = p.fraisPort || 0;
+            let cif = fob + fret + assurance;
+            let base = cif;
+            const abattementElec = (energie === 'electrique' && etat === 'neuf');
+            if (abattementElec) base = cif * 0.5;
+            let ddRate = 0;
+            if (origine === 'tiers') ddRate = (cat === 'utilitaire' ? TAUX.ddUtilitaire : TAUX.ddTourisme);
+            const dd = ddRate * base;
+            const accRate = tauxAccise(cat, age, energie, cyl);
+            const accise = accRate * (base + dd) * (1 + TAUX.cacAccise);
+            const dao = TAUX.dao * base;
+            const tva = TAUX.tva * (base + dd + accise + dao);
+            const tci = (origine === 'tiers') ? TAUX.tci * base : 0;
+            const cia = (origine === 'tiers') ? TAUX.cia * base : 0;
+            const ohada = TAUX.ohada * base, rid = TAUX.rid * base;
+            let civic = 0, sgs = 0;
+            if (etat === 'occasion') civic = TAUX.civicUsed;
+            else { const b = Math.max(TAUX.sgsNewMin, TAUX.sgsNewRate * fob); sgs = b * (1 + TAUX.tva); }
+            const precompte = precompteRate * base;
+            const total = dd + accise + dao + tva + tci + cia + ohada + rid + civic + sgs + precompte + honoraires + fraisPort;
+            return { cif, base, dd, accise, dao, tva, tci, cia, ohada, rid, civic, sgs, precompte, honoraires, fraisPort, total, ratio: cif > 0 ? total / cif : 0, accRate };
+        }
+
+        function lireParams() {
+            coerceCyl();
+            const devise = $('input-devise').value;
+            const taux = parseFloat($('input-taux').value) || 1;
+            let fob = parseFloat($('input-fob').value) || 0;
+            if (devise !== 'XAF') fob = fob * taux; // conversion en FCFA
+            const fret = (devise !== 'XAF' ? (parseFloat($('input-fret').value) || 0) * taux : (parseFloat($('input-fret').value) || 0));
+            const assInput = $('input-assurance').value;
+            const assurance = assInput ? (devise !== 'XAF' ? parseFloat(assInput) * taux : parseFloat(assInput)) : fob * 0.015;
+            const annee = parseInt($('input-annee').value, 10);
+            const age = ageFiscal(annee);
+            const p = {
+                categorie: $('input-categorie').value, energie: $('input-energie').value,
+                cylindree: parseFloat($('input-cylindree').value) || 0, age: age, etat: $('input-etat').value,
+                origine: $('input-origine').value, fob, fret, assurance,
+                precompteRate: parseFloat($('input-precompte').value) || 0,
+                honoraires: parseFloat($('input-honoraires').value) || 0,
+                fraisPort: parseFloat($('input-frais-port').value) || 0
+            };
+            // Mode valeur de référence douane
+            if ($('input-mode-ref').checked) {
+                const vr = parseFloat($('input-valeur-ref').value) || 0;
+                if (vr > 0) { p.fob = vr - p.fret - p.assurance; p.cifOverride = vr; }
+            }
+            return p;
+        }
+
+        function calculer(reveal) {
+            const T = I18N[LANG];
+            const p = lireParams();
+            if (p.cifOverride) p.cif = p.cifOverride;
+            const r = compute(p);
+            const rows = [];
+            rows.push(row(T.r_cif, fmt(r.cif)));
+            if (r.dd > 0) rows.push(row(T.r_dd, fmt(r.dd), T.taux_dd(p.origine === 'tiers' ? (p.categorie === 'utilitaire' ? TAUX.ddUtilitaire : TAUX.ddTourisme) : 0)));
+            else rows.push(row(T.r_dd, fmt(0), T.origine_zero));
+            if (r.accRate > 0) rows.push(row(T.r_accise, fmt(r.accise), `${(r.accRate*100).toFixed(1)}% × (CIF+DD), +5%`));
+            else rows.push(row(T.r_accise, fmt(0), T.accise_zero));
+            rows.push(row(T.r_dao, fmt(r.dao)));
+            rows.push(row(T.r_tva, fmt(r.tva)));
+            if (r.tci > 0) rows.push(row(T.r_tci, fmt(r.tci)));
+            if (r.cia > 0) rows.push(row(T.r_cia, fmt(r.cia)));
+            rows.push(row(T.r_ohada, fmt(r.ohada)));
+            rows.push(row(T.r_rid, fmt(r.rid)));
+            if (p.etat === 'occasion') rows.push(row(T.r_civic, fmt(r.civic)));
+            else rows.push(row(T.r_sgs, fmt(r.sgs)));
+            if (r.precompte > 0) rows.push(row(T.r_precompte, fmt(r.precompte), `${(p.precompteRate*100).toFixed(0)}%`));
+            if (r.honoraires > 0) rows.push(row(T.r_honoraires, fmt(r.honoraires), null, 'honoraires'));
+            if (r.fraisPort > 0) rows.push(row(T.r_frais_port, fmt(r.fraisPort), null, 'frais-port'));
+            $('results-body').innerHTML = rows.join('');
+            $('total-value').innerHTML = `${fmt(r.total)} <span class="ratio-pill">${T.r_ratio} ${Math.round(r.ratio*100)}% CIF</span>`;
+            rendreGraph(r, p);
+            rendreOptimiseur(p, r);
+            majAgeHint();
+            mettreAJourEntetePDF();
+            sauvegarderLocal();
+            if (reveal) revealStage();
+            return r;
+        }
+
+        function row(label, value, note, key) {
+            const noteHtml = note ? `<div style="font-size:0.78rem;color:var(--muted);font-weight:400;">${note}</div>` : '';
+            const idAttr = (key === 'honoraires') ? ' id="row-honoraires"' : (key === 'frais-port') ? ' id="row-frais-port"' : '';
+            return `<div class="results-row"${idAttr}><span class="label">${label}${noteHtml}</span><span class="value">${value}</span></div>`;
+        }
+
+        /* ===== GRAPHIQUE ===== */
+        const COLORS_LIGHT = { dd:'#1a365d', accise:'#2b6cb0', dao:'#2f855a', tva:'#dd6b20', para:'#805ad5', civic:'#d53f8c', precompte:'#e53e3e', frais:'#718096' };
+        const COLORS_DARK = { dd:'#60a5fa', accise:'#38bdf8', dao:'#4ade80', tva:'#fb923c', para:'#a78bfa', civic:'#f472b6', precompte:'#f87171', frais:'#94a3b8' };
+        function barColor(name) { return (getTheme() === 'dark' ? COLORS_DARK : COLORS_LIGHT)[name] || '#718096'; }
+        function rendreGraph(r, p) {
+            const items = [
+                { l: I18N[LANG].r_dd, v: r.dd, c: barColor('dd') },
+                { l: I18N[LANG].r_accise, v: r.accise, c: barColor('accise') },
+                { l: I18N[LANG].r_dao, v: r.dao, c: barColor('dao') },
+                { l: I18N[LANG].r_tva, v: r.tva, c: barColor('tva') },
+                { l: I18N[LANG].r_tci + ' + ' + I18N[LANG].r_cia + ' + ' + I18N[LANG].r_ohada + ' + ' + I18N[LANG].r_rid, v: r.tci + r.cia + r.ohada + r.rid, c: barColor('para') },
+                { l: (p.etat === 'occasion' ? I18N[LANG].r_civic : I18N[LANG].r_sgs), v: r.civic + r.sgs, c: barColor('civic') },
+                { l: I18N[LANG].r_precompte, v: r.precompte, c: barColor('precompte') },
+                { l: I18N[LANG].r_honoraires, v: r.honoraires, c: barColor('frais') },
+                { l: I18N[LANG].r_frais_port, v: r.fraisPort, c: barColor('frais') }
+            ].filter(x => x.v > 0);
+            const max = Math.max(...items.map(x => x.v), 1);
+            $('graph-body').innerHTML = items.map(x => `
+                <div class="bar-row">
+                    <div class="bar-label">${x.l}</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:${(x.v/max*100).toFixed(1)}%;background:${x.c};"></div></div>
+                    <div class="bar-value">${fmt(x.v)}</div>
+                </div>`).join('');
+        }
+
+        /* ===== OPTIMISEUR D'ÂGE ===== */
+        function rendreOptimiseur(p, r) {
+            const T = I18N[LANG];
+            const body = $('threshold-body');
+            if (p.energie === 'electrique' || p.energie === 'gnc') { body.innerHTML = `<div class="alert-tip">${T.thr_is_elec}</div>`; return; }
+            const age = p.age;
+            if (age == null) { body.innerHTML = ''; return; }
+            // paliers : <12 ->0, 12-20 ->12.5, >20 ->25
+            let msg = '';
+            if (age >= 12 && age <= 20) {
+                const alt = compute({ ...p, age: 11 });
+                const saved = r.total - alt.total;
+                if (saved > 1000) msg = `<div class="alert-tip">${T.thr_saved(saved)}</div>`;
+                else msg = `<div class="alert-tip warn">⚠️ Véhicule entre 12 et 20 ans : accise à 12,5%.</div>`;
+            } else if (age > 20) {
+                const alt = compute({ ...p, age: 20 });
+                const saved = r.total - alt.total;
+                msg = `<div class="alert-tip warn">⚠️ Véhicule de plus de 20 ans : accise à 25%. ${T.thr_saved(saved)}</div>`;
+            } else {
+                msg = `<div class="alert-tip">${T.thr_ok}</div>`;
+            }
+            body.innerHTML = msg;
+        }
+
+        /* ===== COMPARAISON DE SCÉNARIOS ===== */
+        function comparerScenario() {
+            const T = I18N[LANG];
+            const p = lireParams();
+            const altAge = parseInt($('cmp-age').value, 10);
+            const altEtat = $('cmp-etat').value;
+            const base = compute(p);
+            const alt = compute({ ...p, age: altAge, etat: altEtat });
+            const diff = alt.total - base.total;
+            $('cmp-body').innerHTML = `<div class="alert-tip">${T.cmp_total(alt.total)} — ${T.cmp_result(diff)}</div>`;
+        }
+
+        /* ===== TAUX DE CHANGE ===== */
+        async function tauxLive() {
+            const devise = $('input-devise').value;
+            if (devise === 'XAF' || devise === 'XOF') { $('taux-hint').textContent = `1 ${devise} = 1 FCFA (parité)`; majDeviseHint(); return; }
+            try {
+                const res = await fetch(`https://open.er-api.com/v6/latest/${devise}`);
+                const data = await res.json();
+                const xaf = data && data.rates && data.rates.XAF;
+                if (xaf) { $('input-taux').value = xaf.toFixed(4); majTauxHint(); majDeviseHint(); calculer(); }
+            } catch (e) { $('taux-hint').textContent = 'Taux live indisponible — saisissez manuellement'; }
+        }
+        function majDeviseHint() {
+            const devise = $('input-devise').value;
+            const hint = $('devise-hint'); if (!hint) return;
+            hint.textContent = (devise === 'XAF' || devise === 'XOF') ? `1 ${devise} = 1 FCFA (parité)` : 'Taux : taux live via open.er-api.com';
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            const dev = $('input-devise');
+            if (dev) dev.addEventListener('change', () => { majDeviseHint(); tauxLive(); });
+        });
+        const deviseSymbols = { XAF:'FCFA', XOF:'FCFA', USD:'$', EUR:'€', CAD:'CA$', CNY:'¥', AED:'د.إ', JPY:'¥', GBP:'£', CHF:'Fr.' };
+        function majTauxHint() {
+            const devise = $('input-devise').value; const t = parseFloat($('input-taux').value) || 1;
+            const sym = deviseSymbols[devise];
+            $('taux-hint').textContent = sym ? `1 ${devise} (${sym}) = ${t} FCFA` : `1 ${devise} = ${t} FCFA`;
+        }
+
+        /* ===== AUTOSAVE + PARTAGE + QR ===== */
+        const LOCAL_KEY = 'importcam_pro_state';
+        function sauvegarderLocal() {
+            const ids = ['input-categorie','input-energie','input-cylindree','input-annee','input-etat','input-devise','input-taux','input-fob','input-fret','input-assurance','input-origine','input-precompte','input-honoraires','input-frais-port','input-mode-ref','input-valeur-ref','input-nom-agence','input-contact-agence','input-logo-agence'];
+            const state = {}; ids.forEach(id => { const el = $(id); if (el) state[id] = el.value; });
+            try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+        function restaurerLocal() {
+            try {
+                const s = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}');
+                Object.keys(s).forEach(id => { const el = $(id); if (el && el.value !== undefined) el.value = s[id]; });
+            } catch (e) {}
+        }
+        function buildShareURL() {
+            const params = new URLSearchParams();
+            ['input-categorie','input-energie','input-cylindree','input-annee','input-etat','input-devise','input-taux','input-fob','input-fret','input-assurance','input-origine','input-precompte','input-honoraires','input-frais-port'].forEach(id => {
+                const el = $(id); if (el && el.value) params.set(id, el.value);
+            });
+            return `${location.origin}${location.pathname}?${params.toString()}`;
+        }
+        function appliquerDepuisURL() {
+            const params = new URLSearchParams(location.search);
+            params.forEach((v, k) => { const el = $(k); if (el) el.value = v; });
+        }
+        function copierLien() {
+            const url = buildShareURL();
+            $('share-link').textContent = url;
+            navigator.clipboard && navigator.clipboard.writeText(url);
+        }
+        function genererQR() {
+            const url = buildShareURL();
+            $('share-link').textContent = url;
+            $('qr-container').innerHTML = `<img id="qrcode" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}" alt="QR Code">`;
+        }
+
+        /* ===== LANGUE ===== */
+        /* ===== THEME ===== */
+        function getTheme() { return document.body.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+        function applyTheme(t) {
+            document.body.setAttribute('data-theme', t);
+            try { localStorage.setItem('importcam_theme', t); } catch (e) {}
+            const btn = $('theme-toggle');
+            if (btn) btn.textContent = t === 'dark' ? '☀️' : '🌙';
+        }
+        function toggleTheme() { applyTheme(getTheme() === 'dark' ? 'light' : 'dark'); aplicarThemeRafraichir(); }
+        function initTheme() {
+            let t = null;
+            try { t = localStorage.getItem('importcam_theme'); } catch (e) {}
+            if (t !== 'dark' && t !== 'light') t = null;
+            if (!t) t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+            applyTheme(t);
+        }
+        function aplicarThemeRafraichir() { calculer(); }
+
+        function switchLanguage(lang) {
+            LANG = lang;
+            document.documentElement.lang = lang;
+            document.body.classList.toggle('lang-fr', lang === 'fr');
+            document.body.classList.toggle('lang-en', lang === 'en');
+            $('btn-fr').classList.toggle('active', lang === 'fr');
+            $('btn-en').classList.toggle('active', lang === 'en');
+            document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (I18N[lang][k] !== undefined) el.textContent = I18N[lang][k]; });
+            document.querySelectorAll('[data-i18n-aria]').forEach(el => { const k = el.getAttribute('data-i18n-aria'); if (I18N[lang][k] !== undefined) el.setAttribute('aria-label', I18N[lang][k]); });
+            document.querySelectorAll('[data-i18n-ph]').forEach(el => { const k = el.getAttribute('data-i18n-ph'); if (I18N[lang][k] !== undefined) el.setAttribute('placeholder', I18N[lang][k]); });
+            document.querySelectorAll('[data-i18n-title]').forEach(el => { const k = el.getAttribute('data-i18n-title'); if (I18N[lang][k] !== undefined) el.setAttribute('title', I18N[lang][k]); });
+            $('faq-fr').style.display = (lang === 'fr') ? 'block' : 'none';
+            $('faq-en').style.display = (lang === 'en') ? 'block' : 'none';
+            syncEnergiePills();
+            majTauxHint();
+            majAgeHint();
+            calculer(false);
+        }
+
+        /* ===== MODE PRO ===== */
+        function basculerModePro() {
+            const on = $('toggle-mode-pro').checked;
+            const fields = $('pro-fields');
+            const badge = $('pro-status-badge');
+            if (fields) {
+                if (on) fields.classList.remove('pro-fields-hidden');
+                else fields.classList.add('pro-fields-hidden');
+            }
+            document.body.classList.toggle('preview', !on);
+            if (badge) {
+                if (on) { badge.classList.add('unlocked'); badge.textContent = I18N[LANG].pro_unlocked_badge; }
+                else { badge.classList.remove('unlocked'); badge.textContent = I18N[LANG].pro_locked_badge; }
+            }
+            mettreAJourEntetePDF();
+        }
+        function resumeVehicule() {
+            const cat = $('input-categorie').selectedOptions[0]?.text || '';
+            const energy = $('input-energie').selectedOptions[0]?.text || '';
+            const etat = $('input-etat').selectedOptions[0]?.text || '';
+            const origine = ($('input-origine').selectedOptions[0]?.text || '').split('—')[0].trim();
+            const annee = $('input-annee').value || '—';
+            const cyl = $('input-cylindree').value ? parseInt($('input-cylindree').value, 10).toLocaleString('fr-FR') + ' cm³' : '—';
+            return `Véhicule : ${cat} • ${annee} • ${etat} • ${energy} • ${cyl} • Origine : ${origine}`;
+        }
+        function mettreAJourEntetePDF() {
+            const pro = $('toggle-mode-pro').checked;
+            const nom = $('input-nom-agence').value.trim();
+            const contact = $('input-contact-agence').value.trim();
+            const resume = resumeVehicule();
+            if (pro && nom) {
+                $('print-header').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><div><strong style="font-size:1.2rem;color:#1a365d;">${nom}</strong><br><span style="font-size:0.85rem;color:#4a5568;">${contact || ''}</span><span style="display:block;font-size:0.75rem;color:#718096;margin-top:6px;">${resume}</span></div><div style="font-size:0.8rem;color:#718096;text-align:right;">Devis d'importation<br>ImportCam Pro • 2026</div></div>`;
+                $('print-footer').innerHTML = `${nom} — ${contact || ''} — Estimation indicative, non contractuelle.<br>${resume}`;
+            } else {
+                $('print-header').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><div><strong style="font-size:1.2rem;color:#1a365d;">IMPORTCAM PRO</strong><br><span style="font-size:0.85rem;color:#4a5568;">Estimateur douane & fiscalité automobile • Cameroun 2026</span><span style="display:block;font-size:0.75rem;color:#718096;margin-top:6px;">${resume}</span></div><div style="font-size:0.8rem;color:#718096;text-align:right;">Document indicatif<br>non contractuel</div></div>`;
+                $('print-footer').innerHTML = `ImportCam Pro — estimation indicative. Seule la liquidation DGD fait foi.<br>${resume}`;
+            }
+        }
+
+        /* ===== PARTAGE / MODALE / PAIEMENT ===== */
+        /* ===== PHOTO RESEARCH (reconnaissance silencieuse) ===== */
+        // Clé API embarquée (propriété de l'utilisateur du site). VISIBLE à quiconque
+        // accède à la source — ne PAS publier publiquement sans protéger cette clé.
+        const GEMINI_KEY = (typeof window !== 'undefined' && window.__GEMINI_KEY__) || (typeof localStorage !== 'undefined' && localStorage.getItem('gemini-key')) || '';
+        let photoFile = null;
+        function photoPicked(file) {
+            if (!file) return;
+            photoFile = file;
+            $('auto-result').style.display = 'none';
+            $('auto-result').textContent = '';
+            const preview = $('photo-preview'), info = $('photo-info');
+            const url = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                preview.src = url; preview.style.display = 'block';
+                const kb = Math.max(1, Math.round(file.size / 1024));
+                const ratio = (img.naturalWidth / img.naturalHeight).toFixed(2);
+                info.textContent = `${img.naturalWidth} × ${img.naturalHeight} px • ratio ${ratio} • ${kb} Ko`;
+                $('foto-annee').value = $('input-annee').value || '';
+                $('foto-categorie').value = $('input-categorie').value || 'tourisme';
+                $('foto-energie').value = $('input-energie').value || 'thermique';
+                $('foto-cylindree').value = $('input-cylindree').value || '';
+                $('foto-etat').value = $('input-etat').value || 'occasion';
+                $('foto-origine').value = $('input-origine').value || 'tiers';
+                $('foto-confirm').classList.add('show');
+                $('foto-status').textContent = '';
+            };
+            img.src = url;
+        }
+        function readAsDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error('Lecture du fichier impossible'));
+                reader.readAsDataURL(file);
+            });
+        }
+        function parsePhotoJSON(text) {
+            if (!text) return null;
+            let t = String(text).trim();
+            const fences = t.match(/```(?:json)?\s*([\s\S]*?)```/);
+            if (fences) t = fences[1].trim();
+            const start = t.indexOf('{'), end = t.lastIndexOf('}');
+            if (start === -1 || end === -1) return null;
+            try { return JSON.parse(t.slice(start, end + 1)); } catch (e) { return null; }
+        }
+        async function callGemini(key, promptText, dataUrl) {
+            const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+            const match = dataUrl.match(/^data:(image\/[^;]+);base64,(.+)$/);
+            if (!match) throw new Error('Format de photo non supporté');
+            const mime = match[1], b64 = match[2];
+            const body = JSON.stringify({
+                contents: [{ parts: [{ text: promptText }, { inline_data: { mime_type: mime, data: b64 } }] }],
+                generationConfig: { response_mime_type: 'application/json', temperature: 0.2 }
+            });
+            let lastErr = null;
+            for (const model of models) {
+                try {
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+                        body: body
+                    });
+                    if (!res.ok) { lastErr = new Error('HTTP ' + res.status); if (res.status === 404) continue; throw lastErr; }
+                    const data = await res.json();
+                    const text = Array.isArray(data?.candidates?.[0]?.content?.parts) ? data.candidates[0].content.parts.map(p => p.text || '').join('') : (data?.candidates?.[0]?.content?.parts?.[0]?.text || '');
+                    return parsePhotoJSON(text);
+                } catch (e) { lastErr = e; }
+            }
+            throw lastErr || new Error('IA indisponible');
+        }
+        // Reconnaissance côté serveur (production) — la clé Gemini reste sur le
+        // serveur (Vercel env var GEMINI_KEY), jamais dans le client / le dépôt.
+        async function recognizeViaProxy(dataUrl) {
+            let res;
+            try {
+                res = await fetch('/api/recognize.js', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ dataUrl })
+                });
+            } catch (e) {
+                throw Object.assign(new Error('proxy unavailable'), { graceful404: true });
+            }
+            if (!res.ok) {
+                let detail = '';
+                try { const j = await res.json(); detail = (j && j.error) || ''; } catch (e) {}
+                // Proxy absente (site local / non déployé) : 404/501/503 ou réponse réseau — message propre
+                if (res.status === 404 || res.status === 501 || res.status === 503) {
+                    throw Object.assign(new Error('proxy unavailable'), { graceful404: true });
+                }
+                throw new Error(detail || 'HTTP ' + res.status);
+            }
+            const data = await res.json();
+            return parsePhotoJSON((data && data.text) || '');
+        }
+
+        async function reconocerAutomatiquement() {
+            const out = $('auto-result');
+            out.style.display = 'block';
+            if (!photoFile) { out.textContent = "⚠️ Sélectionnez d'abord une photo dans la zone ci-dessus."; return; }
+            if (photoFile.size > 4 * 1024 * 1024) { out.textContent = '⚠️ Photo trop lourde (max 4 Mo).'; return; }
+            const key = GEMINI_KEY || '';
+            const btn = $('btn-auto-recognize');
+            const oldLabel = btn.innerHTML;
+            btn.disabled = true; btn.innerHTML = '⏳ Analyse de la photo…';
+            out.textContent = '…';
+            out.style.color = '';
+            try {
+                const dataUrl = await readAsDataURL(photoFile);
+                let r;
+                if (key) {
+                    // Local : clé gardée hors ligne, appel direct (ne quitte jamais cette machine)
+                    const prompt = `Tu es un expert automobile. À partir de cette photo d'un véhicule, identifie-le. Réponds UNIQUEMENT par un objet JSON valide, sans texte avant ni après, avec ces champs exacts : {"marque":"...","modele":"...","annee":nombre|null,"categorie":"tourisme|utilitaire","energie":"thermique|electrique|gnc","cylindree":nombre|null,"etat":"neuf|occasion","type":"berline|suv|utilitaire|van|minibus|sportive|autre","confiance":"faible|moyenne|haute"}. N'invente rien : si tu n'es pas sûr d'une donnée, mets null. Pour l'année, donne l'année de première immatriculation la plus probable, ou null si indéterminable. La catégorie "utilitaire" concerne camionnettes, vans, minibus et camions de transport ; les autres sont "tourisme".`;
+                    r = await callGemini(key, prompt, dataUrl);
+                } else {
+                    // Public : proxy côté serveur (clé garde sur Vercel)
+                    r = await recognizeViaProxy(dataUrl);
+                }
+                if (!r) throw new Error('Réponse IA illisible');
+                const annee = parseInt(r.annee, 10) >= 1980 && parseInt(r.annee, 10) <= 2026 ? parseInt(r.annee, 10) : null;
+                if (annee) $('foto-annee').value = annee; else $('foto-annee').value = '';
+                if (r.categorie === 'tourisme' || r.categorie === 'utilitaire') $('foto-categorie').value = r.categorie;
+                if (r.energie && ['thermique','hybride','electrique','gnc'].includes(r.energie)) $('foto-energie').value = r.energie;
+                const cyl = parseFloat(r.cylindree);
+                if (!isNaN(cyl) && cyl > 0) $('foto-cylindree').value = Math.round(cyl); else $('foto-cylindree').value = '';
+                if (r.etat === 'neuf' || r.etat === 'occasion') $('foto-etat').value = r.etat;
+                const conf = r.confiance ? ' • Confiance : ' + r.confiance : '';
+                out.textContent = '✅ Marque : ' + (r.marque || '?') + ' • Modèle : ' + (r.modele || '?') + ' • Année : ' + (annee || '?') + ' • Catégorie : ' + (r.categorie || '?') + ' • Énergie : ' + (r.energie || '?') + ' • Cylindrée : ' + (cyl ? Math.round(cyl) + ' cm³' : '?') + ' • État : ' + (r.etat || '?') + ' • Type : ' + (r.type || '?') + conf;
+                out.style.color = 'var(--accent-color)';
+                $('foto-confirm').classList.add('show');
+                $('foto-status').textContent = '⚙️ Vérifiez les caractéristiques ci-dessous puis cliquez « ✔ Remplir le formulaire ».';
+            } catch (e) {
+                if (e && e.graceful404) {
+                    out.textContent = '⚠️ Reconnaissance indisponible — proxy absent (site local ou non déployé).';
+                    out.style.color = '';
+                } else {
+                    out.textContent = '❌ ' + (e && e.message ? e.message : 'Erreur') + ' — vérifiez votre connexion, puis réessayez.';
+                    out.style.color = '#c0392b';
+                }
+            } finally {
+                btn.disabled = false; btn.innerHTML = oldLabel;
+            }
+        }
+
+        function remplirFormulaire() {
+            const annee = $('foto-annee').value;
+            if (annee) $('input-annee').value = coerceAnnee(annee);
+            $('input-categorie').value = $('foto-categorie').value;
+            $('input-energie').value = $('foto-energie').value;
+            const cyl = $('foto-cylindree').value;
+            if (cyl) $('input-cylindree').value = coerceCylFromValue(cyl);
+            $('input-etat').value = $('foto-etat').value;
+            $('input-origine').value = $('foto-origine').value;
+            syncEnergiePills();
+            calculer(true);
+            $('foto-status').textContent = '✅ Formulaire rempli';
+        }
+        function initPhotoDrop() {
+            const drop = $('photo-drop'), input = $('photo-input');
+            if (!drop || !input) return;
+            ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('dragover'); }));
+            ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('dragover'); }));
+            drop.addEventListener('drop', e => {
+                const dt = e.dataTransfer;
+                if (dt && dt.files && dt.files[0]) photoPicked(dt.files[0]);
+            });
+        }
+
+        function partagerWhatsApp() {
+            revealStage();
+            const nom = $('input-nom-agence').value.trim();
+            const totalEl = $('total-value').textContent;
+            const txt = encodeURIComponent(`🚗 Estimation douane Cameroun 2026 (ImportCam Pro)\nVéhicule ${$('input-categorie').selectedOptions[0].text} • ${$('input-annee').value}\nTotal estimé : ${totalEl}\n${nom ? `Devis : ${nom} (${$('input-contact-agence').value.trim()})\n` : ''}Calculez le vôtre sur ImportCam Pro.`);
+            window.open(`https://wa.me/?text=${txt}`, '_blank');
+        }
+        function envoyerGmail() {
+            revealStage();
+            const nom = $('input-nom-agence').value.trim();
+            const totalEl = $('total-value').textContent;
+            const objet = encodeURIComponent(`Devis douane ImportCam Pro — ${$('input-annee').value}`);
+            const corps = encodeURIComponent(`🚗 Estimation douane Cameroun 2026 (ImportCam Pro)\nVéhicule ${$('input-categorie').selectedOptions[0].text} • ${$('input-annee').value}\nTotal estimé : ${totalEl}\n${nom ? `Devis : ${nom} (${$('input-contact-agence').value.trim()})\n` : ''}Calculez le vôtre sur ImportCam Pro.\n\n—\nPour recevoir ce devis en PDF par Gmail, utilisez « Imprimer / PDF » puis envoyez-le. (Le lien PDF ne peut pas être attaché par email depuis une application statique sans backend.)`);
+            window.open(`https://mail.google.com/mail/?view=cm&su=${objet}&body=${corps}`, '_blank');
+        }
+        function ouvrirPaiement() { $('modal-paiement').classList.add('open'); }
+        function fermerPaiement() { $('modal-paiement').classList.remove('open'); }
+        function selectionnerPlan(el) { document.querySelectorAll('.plan-option').forEach(p => p.classList.remove('selected')); el.classList.add('selected'); }
+        function lancerPaiement(method) { alert(I18N[LANG].pay_confirm + ' (' + method + ')'); }
+
+        /* ===== SUPABASE : AUTH + DEVIS ===== */
+        function toggleAuth() { const p = $('auth-panel'); p.style.display = (p.style.display === 'none') ? 'block' : 'none'; if (p.style.display === 'block' && currentUser) listerDevis(); }
+        function setTab(tab) { document.getElementById('tab-login').classList.toggle('active', tab === 'login'); document.getElementById('tab-signup').classList.toggle('active', tab === 'signup'); $('auth-btn').textContent = I18N[LANG][tab === 'login' ? 'tab_login' : 'tab_signup']; }
+        async function authAction() {
+            if (!sb) { $('auth-msg').textContent = '⚠️ Connexion Supabase indisponible (mode hors-ligne).'; return; }
+            const email = $('auth-email').value.trim(), pass = $('auth-pass').value;
+            const signup = document.getElementById('tab-signup').classList.contains('active');
+            let res;
+            if (signup) res = await sb.auth.signUp({ email, password: pass });
+            else res = await sb.auth.signInWithPassword({ email, password: pass });
+            if (res.error) { $('auth-msg').textContent = '❌ ' + res.error.message; return; }
+            currentUser = res.data.user || res.data.session?.user;
+            $('auth-msg').textContent = '✅ ' + (signup ? 'Compte créé. ' : '') + 'Connecté.';
+            $('auth-logout').style.display = 'inline-block';
+            await ensureAgency();
+            listerDevis();
+        }
+        async function deconnecter() { if (sb) await sb.auth.signOut(); currentUser = null; currentAgency = null; $('auth-logout').style.display = 'none'; $('mes-devis').innerHTML = ''; $('auth-msg').textContent = 'Déconnecté.'; }
+        async function ensureAgency() {
+            if (!sb || !currentUser) return;
+            const { data } = await sb.from('agencies').select('*').eq('user_id', currentUser.id).maybeSingle();
+            if (data) { currentAgency = data; return; }
+            const nom = $('input-nom-agence').value.trim() || currentUser.email;
+            const { data: ins } = await sb.from('agencies').insert({ user_id: currentUser.id, name: nom, contact: $('input-contact-agence').value.trim() }).select().single();
+            currentAgency = ins;
+        }
+        async function sauverDevis() {
+            revealStage();
+            const r = calculer(false); const p = lireParams();
+            const payload = {
+                categorie: p.categorie, energie: p.energie, cylindree: p.cylindree, annee: parseInt($('input-annee').value,10), etat: p.etat, origine: p.origine,
+                fob: p.fob, fret: p.fret, assurance: p.assurance,
+                cif: r.cif, dd: r.dd, accise: r.accise, dao: r.dao, tva: r.tva, tci: r.tci, cia: r.cia, ohada: r.ohada, rid: r.rid, civic: r.civic, sgs: r.sgs, precompte: r.precompte, honoraires: r.honoraires, frais_port: r.fraisPort, total: r.total, ratio: r.ratio,
+                agency_id: currentAgency ? currentAgency.id : null
+            };
+            if (!sb) { alert('⚠️ Sauvegarde locale seulement (mode hors-ligne). Total : ' + fmt(r.total)); return; }
+            if (currentAgency) {
+                const { error } = await sb.from('devis').insert(payload);
+                if (error) { alert('❌ ' + error.message); return; }
+                alert('✅ Devis sauvegardé (agence : ' + currentAgency.name + ')');
+                listerDevis();
+            } else {
+                // Capture de lead anonyme (client renseigné)
+                const nom = prompt('Sauvegarder comme lead. Nom du client :'); if (!nom) return;
+                const email = prompt('Email du client (optionnel) :') || null;
+                const tel = prompt('Téléphone du client (optionnel) :') || null;
+                const { error } = await sb.from('devis').insert({ ...payload, client_nom: nom, client_email: email, client_phone: tel });
+                if (error) { alert('❌ ' + error.message); return; }
+                alert('✅ Lead enregistré. Connectez-vous (Espace Agence) pour gérer vos devis.');
+            }
+        }
+        async function listerDevis() {
+            if (!sb || !currentAgency) return;
+            const { data, error } = await sb.from('devis').select('*').eq('agency_id', currentAgency.id).order('created_at', { ascending: false }).limit(20);
+            if (error) { $('mes-devis').innerHTML = ''; return; }
+            if (!data || !data.length) { $('mes-devis').innerHTML = '<p class="meta">Aucun devis sauvegardé.</p>'; return; }
+            $('mes-devis').innerHTML = '<h3 style="color:var(--primary-color);margin-top:8px;">📋 Mes devis</h3>' + data.map(d => `
+                <div class="devis-item">
+                    <strong>${d.categorie} • ${d.annee || '—'}</strong> — ${fmt(d.total)}
+                    <div class="meta">${d.etat} • ${d.origine} • ${new Date(d.created_at).toLocaleDateString('fr-FR')}${d.client_nom ? ' • Client : ' + d.client_nom : ''}</div>
+                </div>`).join('');
+        }
+
+        /* ===== INIT ===== */
+        function reinitialiser() {
+            $('calc-form').reset();
+            ['input-cylindree','input-annee','input-fob','input-fret','input-honoraires','input-frais-port'].forEach(id => { const d = { 'input-cylindree':'2500','input-annee':2014,'input-fob':2500000,'input-fret':350000,'input-honoraires':100000,'input-frais-port':150000 }; $(id).value = d[id]; });
+            $('input-devise').value = 'XAF'; $('input-taux').value = 1; $('input-mode-ref').checked = false;
+            $('toggle-mode-pro').checked = false; basculerModePro();
+            calculer();
+        }
+        function majAgeHint() { const a = ageFiscal($('input-annee').value); $('age-hint').textContent = (a === null) ? I18N[LANG].age_none : I18N[LANG].age_txt(a); }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            document.querySelectorAll('[data-i18n-title]').forEach(el => { const k = el.getAttribute('data-i18n-title'); if (I18N[LANG][k] !== undefined) el.setAttribute('title', I18N[LANG][k]); });
+            populateAnneeYears();
+            const hadParams = (location.search || '').length > 1;
+            appliquerDepuisURL();
+            restaurerLocal();
+            majDeviseHint();
+            initTheme();
+            syncUIFromForm();
+            initPhotoDrop();
+            const pw = $('photo-input');
+            if (pw) pw.addEventListener('change', () => photoPicked(pw.files[0]));
+            const ids = ['input-categorie','input-energie','input-cylindree','input-annee','input-etat','input-devise','input-taux','input-fob','input-fret','input-assurance','input-origine','input-precompte','input-honoraires','input-frais-port','input-nom-agence','input-contact-agence','input-mode-ref','input-valeur-ref'];
+            ids.forEach(id => { const el = $(id); if (el) { el.addEventListener('input', () => { majTauxHint(); if (id === 'input-assurance') updateAssuranceBadge(); calculer(false); }); el.addEventListener('change', () => { majTauxHint(); syncUIFromForm(); calculer(false); }); } });
+            document.querySelectorAll('.chip').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    $('input-energie').value = btn.dataset.energy;
+                    syncEnergiePills();
+                    calculer(false);
+                });
+            });
+            const wm = $('watermark');
+            for (let i = 0; i < 12; i++) { const s = document.createElement('span'); s.textContent = 'APERÇU • PREVIEW'; s.style.top = (i * 90 - 40) + 'px'; s.style.left = ((i % 2) * -120) + 'px'; wm.appendChild(s); }
+            majTauxHint();
+            if (sb) { try { const { data } = await sb.auth.getSession(); if (data && data.session) { currentUser = data.session.user; $('auth-logout').style.display = 'inline-block'; await ensureAgency(); } } catch (e) {} }
+            if (hadParams) calculer(true);
+            else calculer(false);
+        });
+    </script>
+</body>
+</html>
